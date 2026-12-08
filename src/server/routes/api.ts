@@ -22,6 +22,15 @@ import {
   submitRunGuess,
 } from '../services/runs.ts';
 import { keys } from '../services/store.ts';
+import {
+  answerRequest,
+  cancelRequest,
+  friendIds,
+  getFriends,
+  removeFriend,
+  sendRequest,
+  type ResolveUser,
+} from '../services/friends.ts';
 import { allowRequest } from '../services/rateLimit.ts';
 import type { ApiError, ResultsResponse } from '../../shared/types.ts';
 
@@ -129,15 +138,68 @@ api.get('/leaderboard', async (c) => {
     const offset = Number(c.req.query('offset') ?? 0);
     const limit = Number(c.req.query('limit') ?? 10);
     const board = c.req.query('board') ?? 'daily';
+    const scope = c.req.query('scope') ?? 'all';
+    if (scope !== 'all' && scope !== 'friends') {
+      return fail(c, 400, 'Unknown scope');
+    }
+    const only =
+      scope === 'friends' ? await friendIds(store, who.userId) : undefined;
     if (board === 'endless') {
       return c.json(
-        await getEndlessLeaderboard(store, who.userId, offset, limit)
+        await getEndlessLeaderboard(store, who.userId, offset, limit, only)
       );
     }
     if (board !== 'daily') return fail(c, 400, 'Unknown leaderboard');
     return c.json(
-      await getLeaderboard(store, utcDate(), who.userId, offset, limit)
+      await getLeaderboard(store, utcDate(), who.userId, offset, limit, only)
     );
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+const resolveUser: ResolveUser = async (username) => {
+  try {
+    const u = await reddit.getUserByUsername(username);
+    return u ? { userId: u.id, username: u.username } : null;
+  } catch {
+    return null;
+  }
+};
+
+api.get('/friends', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await getFriends(store, who.userId));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/friends/:action', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const body: unknown = await c.req.json().catch(() => null);
+    const username =
+      typeof body === 'object' && body !== null && 'username' in body
+        ? body.username
+        : undefined;
+    switch (c.req.param('action')) {
+      case 'request':
+        return c.json(await sendRequest(store, resolveUser, who, username));
+      case 'accept':
+        return c.json(await answerRequest(store, who, username, true));
+      case 'decline':
+        return c.json(await answerRequest(store, who, username, false));
+      case 'cancel':
+        return c.json(await cancelRequest(store, who, username));
+      case 'remove':
+        return c.json(await removeFriend(store, who, username));
+      default:
+        return fail(c, 400, 'Unknown action');
+    }
   } catch (e) {
     return handleError(c, e);
   }

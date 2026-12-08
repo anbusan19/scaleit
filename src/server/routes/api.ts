@@ -1,93 +1,114 @@
 import { Hono } from 'hono';
-import { context, redis, reddit } from '@devvit/web/server';
-import type {
-  DecrementResponse,
-  IncrementResponse,
-  InitResponse,
-} from '../../shared/api';
-
-type ErrorResponse = {
-  status: 'error';
-  message: string;
-};
+import type { Context } from 'hono';
+import { context, reddit } from '@devvit/web/server';
+import { devvitStore } from '../services/devvitStore.ts';
+import { utcDate } from '../services/daily.ts';
+import { GameError, getGameState, submitGuess, type Identity } from '../services/session.ts';
+import { getLeaderboard, getRank, getStats } from '../services/leaderboard.ts';
+import { keys } from '../services/store.ts';
+import type { ApiError, ResultsResponse } from '../../shared/types.ts';
 
 export const api = new Hono();
 
-api.get('/init', async (c) => {
-  const { postId } = context;
+const store = devvitStore;
 
-  if (!postId) {
-    console.error('API Init Error: postId not found in devvit context');
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required but missing from context',
-      },
-      400
-    );
-  }
+async function identify(): Promise<Identity | null> {
+  const userId = context.userId;
+  if (!userId) return null;
+  const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
+  return { userId, username };
+}
 
+function fail(c: Context, status: 400 | 401 | 403 | 409 | 500, message: string) {
+  return c.json<ApiError>({ status: 'error', message }, status);
+}
+
+function handleError(c: Context, error: unknown) {
+  if (error instanceof GameError) return fail(c, error.status, error.message);
+  console.error('API error:', error instanceof Error ? error.message : 'unknown');
+  return fail(c, 500, 'Something went wrong. Please try again.');
+}
+
+api.get('/game', async (c) => {
   try {
-    const [count, username] = await Promise.all([
-      redis.get('count'),
-      reddit.getCurrentUsername(),
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await getGameState(store, utcDate(), who.userId));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/game/start', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await getGameState(store, utcDate(), who.userId));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/game/guess', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const body: unknown = await c.req.json().catch(() => null);
+    return c.json(await submitGuess(store, utcDate(), who, body));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.get('/game/results', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const date = utcDate();
+    const state = await getGameState(store, date, who.userId);
+    if (!state.complete) return fail(c, 403, 'Finish all five rounds to see results.');
+    const [stats, rank, profile] = await Promise.all([
+      getStats(store, date, state.totalScore),
+      getRank(store, date, state.totalScore),
+      store.hGetAll(keys.profile(who.userId)),
     ]);
-
-    return c.json<InitResponse>({
-      type: 'init',
-      postId: postId,
-      count: count ? parseInt(count) : 0,
-      username: username ?? 'anonymous',
+    return c.json<ResultsResponse>({
+      state,
+      stats,
+      rank,
+      streak: { current: Number(profile.current ?? 0), best: Number(profile.best ?? 0) },
     });
-  } catch (error) {
-    console.error(`API Init Error for post ${postId}:`, error);
-    let errorMessage = 'Unknown error during initialization';
-    if (error instanceof Error) {
-      errorMessage = `Initialization failed: ${error.message}`;
-    }
-    return c.json<ErrorResponse>(
-      { status: 'error', message: errorMessage },
-      400
-    );
+  } catch (e) {
+    return handleError(c, e);
   }
 });
 
-api.post('/increment', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
+api.get('/leaderboard', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const date = utcDate();
+    const state = await getGameState(store, date, who.userId);
+    if (!state.complete) return fail(c, 403, 'Finish all five rounds to see the leaderboard.');
+    const offset = Number(c.req.query('offset') ?? 0);
+    const limit = Number(c.req.query('limit') ?? 10);
+    return c.json(await getLeaderboard(store, date, who.userId, offset, limit));
+  } catch (e) {
+    return handleError(c, e);
   }
-
-  const count = await redis.incrBy('count', 1);
-  return c.json<IncrementResponse>({
-    count,
-    postId,
-    type: 'increment',
-  });
 });
 
-api.post('/decrement', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
+api.get('/profile', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const p = await store.hGetAll(keys.profile(who.userId));
+    return c.json({
+      lastDate: p.lastDate ?? null,
+      current: Number(p.current ?? 0),
+      best: Number(p.best ?? 0),
+    });
+  } catch (e) {
+    return handleError(c, e);
   }
-
-  const count = await redis.incrBy('count', -1);
-  return c.json<DecrementResponse>({
-    count,
-    postId,
-    type: 'decrement',
-  });
 });

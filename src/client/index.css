@@ -469,3 +469,10 @@ input[type='range']:disabled {
   outline: 3px solid var(--foreground);
   outline-offset: 2px;
 }
+
+/* Whole-UI scale for desktop/fullscreen; --z is set by useUiScale (>= 1). */
+.app {
+  zoom: var(--z, 1);
+  min-height: calc(100vh / var(--z, 1));
+  display: flex;
+}

@@ -4,7 +4,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DitherBackground } from './components/DitherBackground';
 import { Header } from './components/Header';
-import { useTheme } from './lib/theme';
+import { useTheme, useUiScale } from './lib/theme';
 import { Hub, type View } from './screens/Hub';
 import { DailyView } from './screens/Daily';
 import { RunView } from './screens/RunView';
@@ -27,6 +27,7 @@ function startView(): View {
 
 export const App = () => {
   const { theme, daily, mode, setTheme, setMode, toggleMode } = useTheme();
+  useUiScale();
   const [view, setView] = useState<View>(startView);
   const [board, setBoard] = useState<'daily' | 'endless'>('daily');
 
@@ -34,7 +35,7 @@ export const App = () => {
     <>
       <DitherBackground theme={theme} mode={mode} />
       <div className="above">
-        <main className="p-3 max-w-md mx-auto flex flex-col gap-4 min-h-screen">
+        <main className="p-3 max-w-md mx-auto app flex flex-col gap-4">
           <Header
             mode={mode}
             onToggleMode={toggleMode}

@@ -72,3 +72,23 @@ export function useTheme() {
     toggleMode: () => update({ mode: mode === 'dark' ? 'light' : 'dark' }),
   };
 }
+
+/**
+ * Scales the whole UI up on large screens (desktop windows, fullscreen) via the
+ * --z CSS variable, which `.app` applies as CSS zoom. Phones and short inline
+ * frames stay at 1.
+ */
+export function useUiScale() {
+  useLayoutEffect(() => {
+    const apply = () => {
+      const z = Math.max(
+        1,
+        Math.min(window.innerHeight / 720, window.innerWidth / 460, 1.6)
+      );
+      document.documentElement.style.setProperty('--z', z.toFixed(3));
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    return () => window.removeEventListener('resize', apply);
+  }, []);
+}

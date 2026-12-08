@@ -20,13 +20,13 @@ function useSize() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () =>
-      setSize({
-        w: Math.max(200, el.clientWidth),
-        h: Math.max(200, el.clientHeight),
-      });
-    update();
-    const ro = new ResizeObserver(update);
+    const set = (w: number, h: number) =>
+      setSize({ w: Math.max(200, w), h: Math.max(200, h) });
+    set(el.clientWidth, el.clientHeight);
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0]?.contentRect;
+      if (r) set(r.width, r.height);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

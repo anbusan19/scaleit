@@ -23,6 +23,14 @@ import {
 } from '../services/runs.ts';
 import { keys } from '../services/store.ts';
 import {
+  createRoom,
+  declineDuel,
+  getMyRooms,
+  getRoom,
+  joinRoom,
+  submitRoomGuess,
+} from '../services/rooms.ts';
+import {
   answerRequest,
   cancelRequest,
   friendIds,
@@ -58,7 +66,7 @@ async function identify(): Promise<Identity | null> {
 
 function fail(
   c: Context,
-  status: 400 | 401 | 403 | 409 | 500,
+  status: 400 | 401 | 403 | 404 | 409 | 500,
   message: string
 ) {
   return c.json<ApiError>({ status: 'error', message }, status);
@@ -200,6 +208,68 @@ api.post('/friends/:action', async (c) => {
       default:
         return fail(c, 400, 'Unknown action');
     }
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.get('/rooms', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await getMyRooms(store, who));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/rooms', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const body: unknown = await c.req.json().catch(() => null);
+    return c.json(await createRoom(store, who, body));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.get('/rooms/:code', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await getRoom(store, who, c.req.param('code')));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/rooms/:code/join', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await joinRoom(store, who, c.req.param('code')));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/rooms/:code/decline', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await declineDuel(store, who, c.req.param('code')));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/rooms/:code/guess', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const body: unknown = await c.req.json().catch(() => null);
+    return c.json(await submitRoomGuess(store, who, c.req.param('code'), body));
   } catch (e) {
     return handleError(c, e);
   }

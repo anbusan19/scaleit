@@ -4,6 +4,9 @@ Derived from README sections 6, 9, 10 and 14. Each task is one micro-commit (or 
 
 **Time risk:** the README lists the deadline as Dec 8, 2026, 6 PM PST. Phases 0–3 are the must-have core; phases 4–6 are cut-able in that order.
 
+## Status
+Done and committed: phases 0, 1, 3 (server), 4 (persistence, stats, leaderboard, streaks), 5 (scheduler, mod menu), the client UI, and ASSET_LICENSES.md. Deviation: the client was built directly against the real API instead of fixtures. Remaining: upload and playtest on Reddit (needs `devvit login`), two-account / mobile checks, rate limiting, TTL deletion path, expanded catalog, README accuracy pass, Devpost materials.
+
 ## Phase 0 - Scaffold (get a custom post live first)
 1. Generate the Devvit React template (`npm create devvit@latest --template=react`) in a temp dir, copy into repo root (keep README/PLAN).
 2. Add `.gitignore`; commit scaffold untouched.

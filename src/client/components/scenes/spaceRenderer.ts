@@ -195,7 +195,9 @@ export function createSpaceRenderer(): Renderer {
       }
 
       const m = Math.min(w, h);
-      blackHole(d, w, h, t, w * 0.17, h * 0.2, Math.max(6, m * 0.075));
+      // Emerges from the top-left corner: only part of it is on screen.
+      const Rb = Math.max(10, m * 0.17);
+      blackHole(d, w, h, t, Rb * 0.3, Rb * 0.28, Rb);
 
       const Re = m * 0.34;
       earth(d, w, h, t, w * 0.82, h + Re * 0.15, Re);

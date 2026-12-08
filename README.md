@@ -4,7 +4,7 @@
 
 ScaleIt is a daily visual size-estimation game that runs inside Reddit posts, built with Devvit Web. Two real-world objects stand on a shared baseline. One is fixed; you drag a slider until the other looks the right size, lock in, and see how close you were. Five rounds, 500 points, and a new challenge every day.
 
-![Home, day](marketing/images/02-home-day.png)
+![ScaleIt: space on one side, nature on the other](marketing/banners/banner-strip-5x1.png)
 
 Built for Reddit's Game of the Day Hackathon 2026. App name: `scaleit-daily`.
 

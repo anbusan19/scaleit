@@ -11,11 +11,23 @@ import {
 } from '../services/session.ts';
 import { getLeaderboard, getRank, getStats } from '../services/leaderboard.ts';
 import { keys } from '../services/store.ts';
+import { allowRequest } from '../services/rateLimit.ts';
 import type { ApiError, ResultsResponse } from '../../shared/types.ts';
 
 export const api = new Hono();
 
 const store = devvitStore;
+
+api.use('*', async (c, next) => {
+  const userId = context.userId;
+  if (userId && !(await allowRequest(store, userId))) {
+    return c.json<ApiError>(
+      { status: 'error', message: 'Too many requests. Please slow down.' },
+      429
+    );
+  }
+  await next();
+});
 
 async function identify(): Promise<Identity | null> {
   const userId = context.userId;

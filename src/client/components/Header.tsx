@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ThemeToggle } from './ThemeToggle';
+import { Logo } from './Logo';
 import type { Mode } from '../lib/theme';
 
 export function Header({
@@ -23,10 +24,7 @@ export function Header({
           type="button"
           onClick={onHome}
           aria-label="scaleit, back to home"
-          className="font-bold"
           style={{
-            fontSize: 22,
-            letterSpacing: '-0.02em',
             background: 'none',
             border: 'none',
             color: 'inherit',
@@ -34,14 +32,11 @@ export function Header({
             minHeight: 44,
           }}
         >
-          scaleit.
+          <Logo />
         </button>
       ) : (
-        <h1
-          className="font-bold"
-          style={{ fontSize: 22, letterSpacing: '-0.02em' }}
-        >
-          scaleit.
+        <h1 style={{ minHeight: 44, display: 'flex', alignItems: 'center' }}>
+          <Logo />
         </h1>
       )}
       <div className="flex">

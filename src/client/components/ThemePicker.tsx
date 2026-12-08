@@ -7,28 +7,38 @@ const SWATCH: Record<ThemeId, [string, string, string]> = {
   daydream: ['#f3f0fa', '#cdbff0', '#f4bfd0'],
 };
 
+/** Palette choice: follow the daily rotation or pin one palette. */
 export function ThemePicker({
   theme,
   daily,
+  isDaily,
   onPick,
+  onDaily,
 }: {
   theme: ThemeId;
   daily: ThemeId;
+  isDaily: boolean;
   onPick: (t: ThemeId) => void;
+  onDaily: () => void;
 }) {
   return (
-    <div>
-      <p className="text-xs mb-2" style={{ color: 'var(--muted)' }}>
-        Today&apos;s theme: {THEME_LABELS[daily]}. Preview another:
-      </p>
-      <div className="flex gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Palette">
+        <button
+          type="button"
+          className="tab"
+          aria-pressed={isDaily}
+          onClick={onDaily}
+        >
+          Daily
+        </button>
         {THEMES.map((t) => (
           <button
             key={t}
             type="button"
             className="swatch"
-            aria-label={`${THEME_LABELS[t]} theme`}
-            aria-pressed={t === theme}
+            aria-label={`${THEME_LABELS[t]} palette`}
+            aria-pressed={!isDaily && t === theme}
             onClick={() => onPick(t)}
             style={{ background: SWATCH[t][0] }}
           >
@@ -58,6 +68,11 @@ export function ThemePicker({
           </button>
         ))}
       </div>
+      <p className="text-xs" style={{ color: 'var(--muted)' }}>
+        {isDaily
+          ? `Rotates every day. Today: ${THEME_LABELS[daily]}.`
+          : `Pinned: ${THEME_LABELS[theme]}.`}
+      </p>
     </div>
   );
 }

@@ -70,12 +70,49 @@ type Range = {
   forest: boolean;
 };
 
-type Cloud = { u: number; y: number; s: number; speed: number };
+type Blob3 = [number, number, number];
+type Cloud = {
+  u: number;
+  y: number;
+  s: number;
+  speed: number;
+  blobs: Blob3[];
+  /** Half width of the flat underside, in units of S. */
+  base: number;
+};
+const TOWER: Blob3[] = [
+  [-1, 0.3, 0.5],
+  [-0.4, 0, 0.8],
+  [0.1, -0.55, 0.7],
+  [0.65, -0.05, 0.7],
+  [1.2, 0.3, 0.5],
+];
+const LONG: Blob3[] = [
+  [-2.1, 0.42, 0.32],
+  [-1.3, 0.25, 0.5],
+  [-0.3, 0.3, 0.55],
+  [0.6, 0.22, 0.5],
+  [1.5, 0.3, 0.45],
+  [2.2, 0.42, 0.3],
+];
+const PUFF: Blob3[] = [
+  [-0.5, 0.2, 0.5],
+  [0.2, 0, 0.65],
+  [0.8, 0.25, 0.45],
+];
+const TWIN: Blob3[] = [
+  [-1.4, 0.25, 0.55],
+  [-0.7, -0.1, 0.7],
+  [0.5, 0.1, 0.6],
+  [1.2, 0.3, 0.5],
+  [1.9, 0.45, 0.3],
+];
 const CLOUDS: Cloud[] = [
-  { u: 0.17, y: 0.15, s: 0.075, speed: 0.006 },
-  { u: 0.7, y: 0.31, s: 0.04, speed: 0.005 },
-  { u: 0.9, y: 0.25, s: 0.055, speed: 0.007 },
-  { u: 0.42, y: 0.07, s: 0.03, speed: 0.004 },
+  { u: 0.17, y: 0.15, s: 0.07, speed: 0.006, blobs: TOWER, base: 1.4 },
+  { u: 0.68, y: 0.31, s: 0.032, speed: 0.005, blobs: PUFF, base: 0.9 },
+  { u: 0.9, y: 0.22, s: 0.045, speed: 0.007, blobs: TWIN, base: 1.9 },
+  { u: 0.42, y: 0.08, s: 0.04, speed: 0.004, blobs: LONG, base: 2.2 },
+  { u: 0.05, y: 0.34, s: 0.022, speed: 0.003, blobs: PUFF, base: 0.9 },
 ];
 const WISPS = [
   { u: 0.74, y: 0.06, len: 0.14, speed: 0.004 },
@@ -399,23 +436,15 @@ export function createSkyRenderer(): Renderer {
         const pos = (c.u + t * c.speed) % 1.3;
         const cx = (pos - 0.15) * w;
         const cy = c.y * h;
-        const blobs: [number, number, number][] = [
-          [-1.3, 0.3, 0.5],
-          [-0.7, 0.05, 0.75],
-          [-0.05, -0.15, 0.85],
-          [0.6, 0.0, 0.72],
-          [1.2, 0.25, 0.55],
-          [1.7, 0.4, 0.38],
-          [-1.7, 0.45, 0.3],
-        ];
-        const x0 = Math.max(0, Math.floor(cx - 2.2 * S));
-        const x1 = Math.min(w - 1, Math.ceil(cx + 2.2 * S));
+        const blobs = c.blobs;
+        const x0 = Math.max(0, Math.floor(cx - 2.8 * S));
+        const x1 = Math.min(w - 1, Math.ceil(cx + 2.8 * S));
         const y0 = Math.max(0, Math.floor(cy - 1.1 * S));
         const y1 = Math.min(h - 1, Math.ceil(cy + 0.9 * S));
         for (let y = y0; y <= y1; y++) {
           for (let x = x0; x <= x1; x++) {
             let inside =
-              Math.abs(x - cx) <= 1.7 * S &&
+              Math.abs(x - cx) <= c.base * S &&
               y >= cy + 0.3 * S &&
               y <= cy + 0.8 * S;
             if (!inside) {

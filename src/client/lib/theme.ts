@@ -1,17 +1,73 @@
-import { useLayoutEffect, useState } from 'react';
-import { themeForDate, type ThemeId } from '../../shared/theme';
+import { useCallback, useLayoutEffect, useState } from 'react';
+import { isThemeId, themeForDate, type ThemeId } from '../../shared/theme';
+
+export type Mode = 'light' | 'dark';
+
+const KEY = 'scaleit.prefs.v1';
+
+type Prefs = { mode?: Mode; theme?: ThemeId };
 
 export function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Today's themed palette, with an optional in-session override. */
+function load(): Prefs {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    const o = (raw ?? {}) as Record<string, unknown>;
+    const prefs: Prefs = {};
+    if (o.mode === 'light' || o.mode === 'dark') prefs.mode = o.mode;
+    if (isThemeId(o.theme)) prefs.theme = o.theme;
+    return prefs;
+  } catch {
+    return {};
+  }
+}
+
+function save(p: Prefs) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    /* storage can be blocked inside the Reddit iframe; keep in memory only */
+  }
+}
+
+function systemMode(): Mode {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+/**
+ * Daily themed palette plus light/dark mode. Mode follows the system until the
+ * user toggles it; the choice is stored when storage is available.
+ */
 export function useTheme() {
   const daily = themeForDate(todayUtc());
-  const [override, setOverride] = useState<ThemeId | null>(null);
-  const theme = override ?? daily;
+  const [prefs, setPrefs] = useState<Prefs>(load);
+  const theme = prefs.theme ?? daily;
+  const mode: Mode = prefs.mode ?? systemMode();
+
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  return { theme, daily, setTheme: setOverride };
+    const el = document.documentElement;
+    el.dataset.theme = theme;
+    if (prefs.mode) el.dataset.mode = prefs.mode;
+    else delete el.dataset.mode;
+  }, [theme, prefs.mode]);
+
+  const update = useCallback((patch: Prefs) => {
+    setPrefs((cur) => {
+      const next = { ...cur, ...patch };
+      save(next);
+      return next;
+    });
+  }, []);
+
+  return {
+    theme,
+    daily,
+    mode,
+    setTheme: (t: ThemeId) => update({ theme: t }),
+    toggleMode: () => update({ mode: mode === 'dark' ? 'light' : 'dark' }),
+  };
 }

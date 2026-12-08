@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Info, Menu, Settings, X } from 'lucide-react';
+import { Info, Menu, Settings, Users, X } from 'lucide-react';
 
-export type MenuTarget = 'about' | 'settings';
+export type MenuTarget = 'friends' | 'about' | 'settings';
 
 /** Three-bar menu: About and Settings. Closes on outside click or Escape. */
 export function MenuButton({
   onSelect,
+  badge = 0,
 }: {
   onSelect: (t: MenuTarget) => void;
+  /** Pending friend requests, shown as a dot and on the Friends item. */
+  badge?: number;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -41,7 +44,12 @@ export function MenuButton({
       <button
         type="button"
         className="icon-btn"
-        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-label={
+          (open ? 'Close menu' : 'Open menu') +
+          (badge > 0
+            ? `, ${badge} friend request${badge === 1 ? '' : 's'}`
+            : '')
+        }
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
@@ -51,9 +59,24 @@ export function MenuButton({
         ) : (
           <Menu size={20} aria-hidden="true" />
         )}
+        {badge > 0 && !open ? (
+          <span className="badge-dot" aria-hidden="true" />
+        ) : null}
       </button>
       {open ? (
         <div className="menu-panel fade-in" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            onClick={() => pick('friends')}
+          >
+            <Users size={16} aria-hidden="true" />
+            Friends
+            {badge > 0 ? (
+              <span className="mono badge-count">{badge}</span>
+            ) : null}
+          </button>
           <button
             type="button"
             role="menuitem"

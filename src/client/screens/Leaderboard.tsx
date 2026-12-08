@@ -61,27 +61,27 @@ export function LeaderboardScreen({
   initial?: BoardId;
 }) {
   const [board, setBoard] = useState<BoardId>(initial);
+  const [scope, setScope] = useState<'all' | 'friends'>('all');
   const [data, setData] = useState<{
-    board: BoardId;
+    key: string;
     res: LeaderboardResponse;
   } | null>(null);
-  const [error, setError] = useState<{ board: BoardId; msg: string } | null>(
-    null
-  );
+  const [error, setError] = useState<{ key: string; msg: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    const key = `${board}:${scope}`;
     api
-      .leaderboard(board, 0, 50)
-      .then((res) => !cancelled && setData({ board, res }))
-      .catch((e: Error) => !cancelled && setError({ board, msg: e.message }));
+      .leaderboard(board, 0, 50, scope)
+      .then((res) => !cancelled && setData({ key, res }))
+      .catch((e: Error) => !cancelled && setError({ key, msg: e.message }));
     return () => {
       cancelled = true;
     };
-  }, [board]);
+  }, [board, scope]);
 
-  const loaded = data?.board === board ? data.res : null;
-  const err = error?.board === board ? error.msg : null;
+  const loaded = data?.key === `${board}:${scope}` ? data.res : null;
+  const err = error?.key === `${board}:${scope}` ? error.msg : null;
   const number = String(dayIndex(todayUtc()) + 1).padStart(3, '0');
   const entries = loaded?.entries ?? [];
   const rest = entries.slice(3);
@@ -111,6 +111,23 @@ export function LeaderboardScreen({
           onClick={() => setBoard('endless')}
         >
           Endless
+        </button>
+      </div>
+
+      <div className="flex gap-2" role="group" aria-label="Who to show">
+        <button
+          className="tab"
+          aria-pressed={scope === 'all'}
+          onClick={() => setScope('all')}
+        >
+          Everyone
+        </button>
+        <button
+          className="tab"
+          aria-pressed={scope === 'friends'}
+          onClick={() => setScope('friends')}
+        >
+          Friends
         </button>
       </div>
 

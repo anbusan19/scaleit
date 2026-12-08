@@ -11,6 +11,7 @@ export function Header({
   onHome,
   onMenu,
   onLeaderboard,
+  badge,
   children,
 }: {
   mode: Mode;
@@ -18,6 +19,7 @@ export function Header({
   onHome?: (() => void) | undefined;
   onMenu: (t: MenuTarget) => void;
   onLeaderboard: () => void;
+  badge?: number;
   children?: ReactNode;
 }) {
   return (
@@ -56,7 +58,7 @@ export function Header({
         >
           <Trophy size={20} aria-hidden="true" />
         </button>
-        <MenuButton onSelect={onMenu} />
+        <MenuButton onSelect={onMenu} badge={badge ?? 0} />
       </div>
     </header>
   );

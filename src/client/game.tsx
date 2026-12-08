@@ -1,6 +1,6 @@
 import './index.css';
 
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DitherBackground } from './components/DitherBackground';
 import { Header } from './components/Header';
@@ -11,6 +11,8 @@ import { RunView } from './screens/RunView';
 import { LeaderboardScreen } from './screens/Leaderboard';
 import { AboutScreen } from './screens/About';
 import { SettingsScreen } from './screens/Settings';
+import { FriendsScreen } from './screens/Friends';
+import { api } from './lib/api';
 import { ditherIntensity } from '../shared/theme';
 
 const VIEWS: View[] = [
@@ -21,6 +23,7 @@ const VIEWS: View[] = [
   'leaderboard',
   'about',
   'settings',
+  'friends',
 ];
 
 function startView(): View {
@@ -34,7 +37,19 @@ export const App = () => {
   const intensity = ditherIntensity(t.dither, 'app', mode);
   useUiScale();
   const [view, setView] = useState<View>(startView);
+  const [requests, setRequests] = useState(0);
   const [board, setBoard] = useState<'daily' | 'endless'>('daily');
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .friends()
+      .then((f) => !cancelled && setRequests(f.incoming.length))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <>
@@ -47,6 +62,7 @@ export const App = () => {
             mode={mode}
             onToggleMode={toggleMode}
             onMenu={setView}
+            badge={requests}
             onLeaderboard={() => setView('leaderboard')}
             onHome={view === 'hub' ? undefined : () => setView('hub')}
           />
@@ -68,6 +84,9 @@ export const App = () => {
             <LeaderboardScreen key={board} initial={board} />
           ) : null}
           {view === 'about' ? <AboutScreen /> : null}
+          {view === 'friends' ? (
+            <FriendsScreen onChange={(f) => setRequests(f.incoming.length)} />
+          ) : null}
           {view === 'settings' ? (
             <SettingsScreen
               modePref={t.modePref}

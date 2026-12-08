@@ -12,7 +12,8 @@ export type View =
   | 'endless'
   | 'leaderboard'
   | 'about'
-  | 'settings';
+  | 'settings'
+  | 'friends';
 
 function useCountdown() {
   const [secs, setSecs] = useState(() => secondsUntilNextUtcDay());

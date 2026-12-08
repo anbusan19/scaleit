@@ -152,7 +152,8 @@ export function FriendsScreen({
         style={{
           minHeight: 24,
           marginTop: 8,
-          color: msg && !msg.ok ? 'var(--error, #b3261e)' : 'var(--muted)',
+          color: msg && !msg.ok ? 'var(--foreground)' : 'var(--muted)',
+          fontWeight: msg && !msg.ok ? 600 : 400,
         }}
       >
         {msg?.text ?? ''}

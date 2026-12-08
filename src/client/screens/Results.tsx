@@ -14,7 +14,7 @@ export function ResultsScreen({ results }: { results: ResultsResponse }) {
 
   useEffect(() => {
     api
-      .leaderboard(0, 10)
+      .leaderboard('daily', 0, 10)
       .then(setLb)
       .catch(() => setLb(null));
   }, []);

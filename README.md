@@ -225,6 +225,9 @@ All public routes use `/api/`. Obtain identity, installation and post context fr
 | POST | `/api/rooms/{code}/join` | Join a room by code, or accept a duel invite |
 | POST | `/api/rooms/{code}/decline` | Decline a duel invite |
 | POST | `/api/rooms/{code}/guess` | Lock a round in a room (server-scored, in order, idempotent) |
+| GET | `/api/rooms/{code}/live` | Live duel state: phase, shared clock, results of finished rounds (opponent answers hidden until a round closes) |
+| POST | `/api/rooms/{code}/ready` | Mark yourself ready; the duel starts 4 s after both players are ready |
+| POST | `/api/rooms/{code}/live-guess` | Lock a round in a live duel (server-timed, scored and idempotent) |
 | GET | `/api/run/:mode` | Current practice/endless run, if any |
 | POST | `/api/run/:mode/start` | Start a new practice/endless run |
 | POST | `/api/run/:mode/guess` | Lock one round of a run |
@@ -245,6 +248,7 @@ Response contains the accepted guess, actual ratio, actual dimension, score, fac
 | `session:{date}:{userId}` | Round progress and accepted guesses |
 | `friends:{userId}`, `friends:in:{userId}`, `friends:out:{userId}` | Hashes of userId to username: friends, incoming and outgoing requests |
 | `room:{code}`, `room:{code}:players`, `room:{code}:scores`, `room:{code}:play:{userId}` | Room settings and puzzles, members, finished totals, one player's locked rounds (7-day expiry) |
+| `room:{code}:ready`, `room:{code}:live:{userId}` | Live duels: ready flags and each player's timestamped answers |
 | `rooms:{userId}`, `rooms:in:{userId}` | A player's rooms and pending duel invitations |
 | `leaderboard:{date}` | Sorted set of completed user totals |
 | `profile:{userId}` | Last completed date, current/best streak |
@@ -365,3 +369,8 @@ Deadline: December 8, 2026, 6 PM PST / December 9, 2026, 7:30 AM IST. Target Bes
 ## 17. Inspiration and rights
 
 Inspired by the visual size-estimation gameplay of Size It Up: https://magnitudle.com/size-it-up. ScaleIt is intended as an independent implementation, not an official port or affiliated product. Do not copy proprietary source code, artwork, branding, text, or datasets without permission. The proposed scoring formula and Reddit community features are independent design decisions. Confirm any third-party licenses and hackathon eligibility before submission. Do not claim the Best Ported Daily Game category without the necessary ownership or authorization and confirmation of its requirements.
+
+
+## Live duels
+
+A live duel is a duel with `live: true`. Both friends play the same five rounds on one clock: 20 s to answer, then a 7 s reveal. A round closes early when both have answered; an unanswered round scores 0. The server owns all timing: the schedule is derived from the start time and the recorded, timestamped answers (`computeTimeline` in `src/server/services/live.ts`), so no timers or background jobs are needed. A 1 s grace covers an answer sent at the buzzer without moving the schedule. Opponent answers stay hidden until a round closes. Clients correct for clock offset using the server time returned with every state. Realtime messages on the `duel_{code}` channel carry no game data and only tell the other screen to refresh; a 4 s poll is the fallback. Requires `permissions.realtime` in `devvit.json`.

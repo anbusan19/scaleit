@@ -10,21 +10,25 @@ import {
 } from './dither';
 import { rng } from './rng';
 
-const SKY = [hex('#3d93e0'), hex('#78bef2'), hex('#c2e8fb')];
-const MTN: [RGB, RGB] = [hex('#8fa3d6'), hex('#b7c6ea')];
+const SKY = [hex('#1668c9'), hex('#4aa4ec'), hex('#b4e4ff')];
+const FAR_LIT = hex('#9fb3e6');
+const FAR_SHADE = hex('#6f84c4');
+const NEAR_LIT = hex('#7389cf');
+const NEAR_SHADE = hex('#38478f');
+const SNOW_SHADE = hex('#b4c6ec');
 const SNOW = hex('#f4f8ff');
-const PINE = [hex('#2f7a42'), hex('#3f9150')];
-const WATER: [RGB, RGB] = [hex('#4aa8e8'), hex('#9bd6f6')];
+const PINE = [hex('#14502a'), hex('#1f6a35')];
+const WATER: [RGB, RGB] = [hex('#1f6fc9'), hex('#6cc0f4')];
 const GLINT = hex('#ffffff');
 const BIRD = hex('#34456b');
 const WING = ['#f5bea8', '#d5c5ec', '#f4e4a6'].map(hex);
 const SUN = hex('#f8e7a0');
 const WHITE = hex('#ffffff');
 const CLOUD_SHADE = hex('#d3e6f5');
-const FAR: [RGB, RGB] = [hex('#b4e29c'), hex('#8fcf7c')];
-const MID: [RGB, RGB] = [hex('#8fcf7c'), hex('#62b95a')];
-const FRONT: [RGB, RGB] = [hex('#62b95a'), hex('#3f9f48')];
-const STEM = hex('#4f8a4b');
+const FAR: [RGB, RGB] = [hex('#a8e68a'), hex('#74cb5a')];
+const MID: [RGB, RGB] = [hex('#52b84a'), hex('#2f9440')];
+const FRONT: [RGB, RGB] = [hex('#26903a'), hex('#146b2c')];
+const STEM = hex('#1d5f2f');
 const BLOOMS = ['#f5bea8', '#efc5d2', '#f4e4a6', '#d5c5ec', '#ffffff'].map(hex);
 const BLOOM_EYE = hex('#f4e4a6');
 
@@ -35,6 +39,38 @@ const CLOUDS: CloudSpec[] = [
   { u: 0.82, y: 0.16, s: 0.055, speed: 0.01 },
   { u: 0.36, y: 0.37, s: 0.033, speed: 0.0065 },
 ];
+
+/** 1D midpoint-displacement noise in 0..1, 2^k+1 samples. */
+function fractal(k: number, rough: number, seed: number): Float32Array {
+  const n = (1 << k) + 1;
+  const a = new Float32Array(n);
+  const r = rng(seed);
+  a[0] = r();
+  a[n - 1] = r();
+  let amp = 0.5;
+  for (let step = n - 1; step > 1; step >>= 1) {
+    const half = step >> 1;
+    for (let i = half; i < n; i += step)
+      a[i] =
+        ((a[i - half] as number) + (a[i + half] as number)) / 2 +
+        (r() - 0.5) * amp;
+    amp *= rough;
+  }
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const v of a) {
+    lo = Math.min(lo, v);
+    hi = Math.max(hi, v);
+  }
+  for (let i = 0; i < n; i++) a[i] = ((a[i] as number) - lo) / (hi - lo || 1);
+  return a;
+}
+
+function sample(a: Float32Array, u: number): number {
+  const f = u * (a.length - 1);
+  const i = Math.min(a.length - 2, Math.floor(f));
+  return (a[i] as number) * (1 - (f - i)) + (a[i + 1] as number) * (f - i);
+}
 
 type Flower = { u: number; v: number; bloom: RGB; phase: number; big: boolean };
 
@@ -51,6 +87,8 @@ export function createSkyRenderer(): Renderer {
   ];
   let flowers: Flower[] = [];
   let ridge = new Int16Array(0);
+  let ridgeFar = new Int16Array(0);
+  let snowNoise = new Float32Array(0);
   let trees: { x: number; round: boolean; s: number }[] = [];
 
   return {
@@ -67,12 +105,20 @@ export function createSkyRenderer(): Renderer {
         mk(0.9, 0.016, 0.006, 0.6),
       ];
       ridge = new Int16Array(w);
+      ridgeFar = new Int16Array(w);
+      snowNoise = new Float32Array(w);
+      const fn = fractal(8, 0.72, 3);
+      const ff = fractal(8, 0.68, 8);
+      const sn = fractal(8, 0.7, 4);
       for (let x = 0; x < w; x++) {
         const u = x / w;
-        const peak =
-          1 - Math.abs(Math.sin(u * 6.5 + 0.8)) * 0.8 + 0.25 * Math.sin(u * 17);
-        const calm = 0.55 + 0.9 * Math.abs(u - 0.5);
-        ridge[x] = Math.round((0.66 - 0.2 * peak * calm) * h);
+        // keep the middle lower so the title stays readable
+        const calm = 0.5 + 0.95 * Math.abs(u - 0.5) * 2;
+        const near = Math.pow(sample(fn, u), 1.25);
+        const far = Math.pow(sample(ff, u), 1.1);
+        ridge[x] = Math.round((0.68 - 0.3 * near * calm) * h);
+        ridgeFar[x] = Math.round((0.64 - 0.16 * far * (0.6 + calm * 0.5)) * h);
+        snowNoise[x] = sample(sn, u);
       }
       const tr = rng(21);
       trees = Array.from({ length: Math.max(14, Math.round(w / 9)) }, () => ({
@@ -96,6 +142,13 @@ export function createSkyRenderer(): Renderer {
 
     draw(d, w, h, t) {
       const [h1, h2, h3] = hills;
+      const riverTop = Math.round(h * 0.67);
+      const riverX = (y: number) => {
+        const k = (y - riverTop) / (h - riverTop);
+        return w * (0.5 + 0.14 * Math.sin(k * 4.2 + 0.4) * (0.3 + k));
+      };
+      const riverW = (y: number) =>
+        1 + ((y - riverTop) / (h - riverTop)) * w * 0.05;
       const span = h * 0.14;
       const skyEnd = h * 0.7;
       for (let x = 0; x < w; x++) {
@@ -109,11 +162,52 @@ export function createSkyRenderer(): Renderer {
           else if (y >= y1) c = mix(FAR[0], FAR[1], (y - y1) / span, x, y);
           else if (y >= (ridge[x] as number)) {
             const rv = ridge[x] as number;
-            c =
-              y < rv + h * 0.035
-                ? SNOW
-                : mix(MTN[0], MTN[1], (y - rv) / (h * 0.25), x, y);
+            const xl = Math.max(0, x - 2);
+            const xr = Math.min(w - 1, x + 2);
+            // faces that rise toward the right look at the sun on the left
+            const lit = (ridge[xr] as number) < (ridge[xl] as number);
+            const depth = (y - rv) / (h * 0.3);
+            const gully =
+              Math.sin(x * 0.55 + (y - rv) * (lit ? -0.9 : 0.9)) > 0.8;
+            const tone = clamp01(
+              (lit ? 0.7 : 0.25) - depth * 0.3 - (gully ? 0.25 : 0)
+            );
+            const cap =
+              h *
+              0.05 *
+              (0.4 + (snowNoise[x] as number)) *
+              clamp01((h * 0.52 - rv) / (h * 0.1));
+            if (y - rv < cap + ((x * 5 + y * 3) & 1))
+              c = lit ? SNOW : SNOW_SHADE;
+            else c = mix(NEAR_SHADE, NEAR_LIT, tone, x, y);
+          } else if (y >= (ridgeFar[x] as number)) {
+            const rv = ridgeFar[x] as number;
+            const xl = Math.max(0, x - 2);
+            const xr = Math.min(w - 1, x + 2);
+            const lit = (ridgeFar[xr] as number) < (ridgeFar[xl] as number);
+            const depth = (y - rv) / (h * 0.25);
+            const cap = h * 0.03 * (0.3 + (snowNoise[x] as number));
+            if (y - rv < cap) c = lit ? SNOW : SNOW_SHADE;
+            else
+              c = mix(
+                FAR_SHADE,
+                FAR_LIT,
+                clamp01((lit ? 0.75 : 0.35) - depth * 0.3),
+                x,
+                y
+              );
           } else c = ramp(SKY, y / skyEnd, x, y);
+          if (y >= riverTop) {
+            const dxr = Math.abs(x - riverX(y));
+            const wd = riverW(y);
+            if (dxr <= wd) {
+              const ripple = Math.sin(x * 0.8 - y * 1.4 + t * 2.4);
+              c =
+                ripple > 0.93 || (dxr < wd * 0.3 && ripple > 0.8)
+                  ? GLINT
+                  : mix(WATER[0], WATER[1], 0.25 + 0.5 * (1 - dxr / wd), x, y);
+            } else if (dxr <= wd + 1.2) c = WATER[0];
+          }
           const i = (y * w + x) * 4;
           d[i] = c[0];
           d[i + 1] = c[1];
@@ -198,6 +292,7 @@ export function createSkyRenderer(): Renderer {
         const onFar = tr.x % 2 === 0;
         const base = (onFar ? h1 : h2)[tr.x] as number;
         const sz = onFar ? tr.s : tr.s + 2;
+        if (Math.abs(tr.x - riverX(base)) < riverW(base) + 3) continue;
         if (tr.round) {
           for (let dy = -sz; dy <= 0; dy++)
             for (let dx = -Math.floor(sz / 2); dx <= Math.floor(sz / 2); dx++)
@@ -225,27 +320,6 @@ export function createSkyRenderer(): Renderer {
               );
           }
           put(d, w, h, tr.x, base, hex('#7a5a3a'));
-        }
-      }
-
-      // River winding across the meadow, with moving glints
-      for (let x = 0; x < w; x++) {
-        const mid = Math.round(
-          ((h2[x] as number) + (h3[x] as number)) / 2 +
-            Math.sin(x * 0.07 + 1) * 2
-        );
-        for (let k = -1; k <= 1; k++) {
-          const yy = mid + k;
-          if (yy < (h2[x] as number) || yy >= (h3[x] as number)) continue;
-          const glint = Math.sin(x * 0.9 + t * 2.2 + k * 2) > 0.92;
-          put(
-            d,
-            w,
-            h,
-            x,
-            yy,
-            glint ? GLINT : mix(WATER[0], WATER[1], 0.35 + 0.3 * k, x, yy)
-          );
         }
       }
 
@@ -287,6 +361,7 @@ export function createSkyRenderer(): Renderer {
       for (const f of flowers) {
         const fx = Math.floor(f.u * w);
         const fy = Math.floor(f.v * h);
+        if (Math.abs(fx - riverX(fy)) < riverW(fy) + 2) continue;
         const len = f.big ? 8 : 5;
         const sway = Math.round(Math.sin(t * 1.3 + f.phase));
         for (let i = 0; i <= len; i++) {

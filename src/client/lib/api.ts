@@ -1,9 +1,13 @@
 import type {
   ApiError,
+  BoardId,
   GameState,
   GuessResponse,
   LeaderboardResponse,
+  PlayState,
   ResultsResponse,
+  RunGuessResponse,
+  RunMode,
 } from '../../shared/types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -17,26 +21,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+const requestId = () =>
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+const post = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+
 export const api = {
   game: () => request<GameState>('/api/game'),
   guess: (challengeId: string, roundIndex: number, ratio: number) =>
-    request<GuessResponse>('/api/game/guess', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        challengeId,
-        roundIndex,
-        ratio,
-        requestId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
-      }),
-    }),
+    request<GuessResponse>(
+      '/api/game/guess',
+      post({ challengeId, roundIndex, ratio, requestId: requestId() })
+    ),
+  results: () => request<ResultsResponse>('/api/game/results'),
   profile: () =>
     request<{ lastDate: string | null; current: number; best: number }>(
       '/api/profile'
     ),
-  results: () => request<ResultsResponse>('/api/game/results'),
-  leaderboard: (offset = 0, limit = 10) =>
+  leaderboard: (board: BoardId = 'daily', offset = 0, limit = 10) =>
     request<LeaderboardResponse>(
-      `/api/leaderboard?offset=${offset}&limit=${limit}`
+      `/api/leaderboard?board=${board}&offset=${offset}&limit=${limit}`
+    ),
+  run: (mode: RunMode) =>
+    request<{ run: PlayState | null }>(`/api/run/${mode}`),
+  startRun: (mode: RunMode) =>
+    request<PlayState>(`/api/run/${mode}/start`, { method: 'POST' }),
+  runGuess: (mode: RunMode, runId: string, roundIndex: number, ratio: number) =>
+    request<RunGuessResponse>(
+      `/api/run/${mode}/guess`,
+      post({ runId, roundIndex, ratio, requestId: requestId() })
     ),
 };

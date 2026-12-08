@@ -49,3 +49,31 @@ export function secondsUntilNextUtcDay(now: Date = new Date()): number {
   );
   return Math.max(0, Math.ceil((next - now.getTime()) / 1000));
 }
+
+/** Background dither preference. `auto` uses each page's own default. */
+export const DITHER_PREFS = ['auto', 'off', 'calm', 'vivid'] as const;
+export type DitherPref = (typeof DITHER_PREFS)[number];
+
+export function isDitherPref(v: unknown): v is DitherPref {
+  return (
+    typeof v === 'string' && (DITHER_PREFS as readonly string[]).includes(v)
+  );
+}
+
+/**
+ * Dither intensity multiplier for a page, or null when the user turned the
+ * background off. The home screen is richer than gameplay pages, and dark mode
+ * is always calmer than light so it does not glare.
+ */
+export function ditherIntensity(
+  pref: DitherPref,
+  page: 'home' | 'app',
+  mode: 'light' | 'dark'
+): number | null {
+  if (pref === 'off') return null;
+  const dark = mode === 'dark';
+  if (pref === 'calm') return 1;
+  if (pref === 'vivid') return dark ? 1.5 : 1.8;
+  if (page === 'home') return dark ? 1.3 : 2.4;
+  return 1;
+}

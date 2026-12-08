@@ -5,19 +5,15 @@ import { Play, Trophy, Users } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useTheme, useUiScale } from './lib/theme';
-import { ditherIntensity } from '../shared/theme';
-import { DitherBackground } from './components/DitherBackground';
+import { HomeScene } from './components/scenes/HomeScene';
 import { ThemeToggle } from './components/ThemeToggle';
 
 export const Splash = () => {
-  const { theme, mode, toggleMode, dither } = useTheme();
-  const intensity = ditherIntensity(dither, 'home', mode);
+  const { mode, toggleMode, dither } = useTheme();
   useUiScale();
   return (
     <>
-      {intensity === null ? null : (
-        <DitherBackground theme={theme} mode={mode} intensity={intensity} />
-      )}
+      {dither === 'off' ? null : <HomeScene mode={mode} />}
       <div className="above" style={{ position: 'fixed', top: 8, right: 8 }}>
         <ThemeToggle mode={mode} onToggle={toggleMode} />
       </div>

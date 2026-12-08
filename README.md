@@ -38,7 +38,7 @@ All players in the same installation receive the same five rounds. No timer, liv
 - **Practice:** five random rounds, unranked, replayable.
 - **Endless:** continues until a round scores under 50; each player's best run goes on an all-time Endless board.
 
-The home screen offers Play and Leaderboard; the in-game hub lists all modes, the leaderboards and an About page (appearance, credits, creator).
+The home screen offers Play and Leaderboard; the in-game hub lists all modes as tiles, with a leaderboard button and a menu (Friends, About, Settings) in the header.
 
 ### Later enhancements
 
@@ -216,7 +216,9 @@ All public routes use `/api/`. Obtain identity, installation and post context fr
 | POST | `/api/game/start` | Create or resume ranked session |
 | POST | `/api/game/guess` | Validate and lock one round; return reveal |
 | GET | `/api/game/results` | Completed session and community stats |
-| GET | `/api/leaderboard?board=daily\|endless` | Paginated rankings (scores only; no answers) |
+| GET | `/api/leaderboard?board=daily\|endless&scope=all\|friends` | Paginated rankings (scores only; no answers); `friends` limits to you and your friends |
+| GET | `/api/friends` | Your friends, incoming and outgoing requests (usernames only) |
+| POST | `/api/friends/{request\|accept\|decline\|cancel\|remove}` | Manage friends by Reddit username; limits: 100 friends, 50 incoming, 30 outgoing requests |
 | GET | `/api/run/:mode` | Current practice/endless run, if any |
 | POST | `/api/run/:mode/start` | Start a new practice/endless run |
 | POST | `/api/run/:mode/guess` | Lock one round of a run |
@@ -235,6 +237,7 @@ Response contains the accepted guess, actual ratio, actual dimension, score, fac
 | `daily:{date}` | Immutable puzzle snapshot |
 | `post:{date}` | Daily post ID / creation state |
 | `session:{date}:{userId}` | Round progress and accepted guesses |
+| `friends:{userId}`, `friends:in:{userId}`, `friends:out:{userId}` | Hashes of userId to username: friends, incoming and outgoing requests |
 | `leaderboard:{date}` | Sorted set of completed user totals |
 | `profile:{userId}` | Last completed date, current/best streak |
 | `stats:{date}` | Optional derived aggregates |

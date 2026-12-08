@@ -6,42 +6,48 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/google-sans/files/google-sans-latin-400-normal.woff2') format('woff2');
+  src: url('@fontsource/google-sans/files/google-sans-latin-400-normal.woff2')
+    format('woff2');
 }
 @font-face {
   font-family: 'Google Sans';
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/google-sans/files/google-sans-latin-600-normal.woff2') format('woff2');
+  src: url('@fontsource/google-sans/files/google-sans-latin-600-normal.woff2')
+    format('woff2');
 }
 @font-face {
   font-family: 'Google Sans';
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url('@fontsource/google-sans/files/google-sans-latin-700-normal.woff2') format('woff2');
+  src: url('@fontsource/google-sans/files/google-sans-latin-700-normal.woff2')
+    format('woff2');
 }
 @font-face {
   font-family: 'Geist Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2') format('woff2');
+  src: url('@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2')
+    format('woff2');
 }
 @font-face {
   font-family: 'Geist Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2') format('woff2');
+  src: url('@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2')
+    format('woff2');
 }
 @font-face {
   font-family: 'Geist Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff2') format('woff2');
+  src: url('@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff2')
+    format('woff2');
 }
 
 /* Themes: every theme keeps the same semantics (cool = reference, warm = adjustable). */
@@ -55,12 +61,20 @@
   --foreground: #292d32;
   --muted: #686b70;
   --border: #ddddd5;
-  --dither: #e6e4d8;
 
   --reference: #b8c9ef;
   --reference-stroke: #7f96cc;
   --adjustable: #f5bea8;
   --adjustable-stroke: #c98b6f;
+
+  /* Gameplay pastels (also used by the dither background) */
+  --periwinkle: #b8c9ef;
+  --peach: #f5bea8;
+  --sage: #c0dcc2;
+  --butter: #f4e4a6;
+  --lavender: #d5c5ec;
+  --rose: #efc5d2;
+  --dither-alpha: 0.55;
 
   --success: #c0dcc2;
   --warning: #f4e4a6;
@@ -85,7 +99,6 @@
   --foreground: #263228;
   --muted: #5d6b5f;
   --border: #d2dac6;
-  --dither: #dde7cf;
   --reference: #b7d9c3;
   --reference-stroke: #75a588;
   --adjustable: #efb89c;
@@ -99,7 +112,6 @@
   --foreground: #3b2f2a;
   --muted: #7a675c;
   --border: #e2d1ba;
-  --dither: #ecdcc4;
   --reference: #a9d0cc;
   --reference-stroke: #639e98;
   --adjustable: #f0b27a;
@@ -113,7 +125,6 @@
   --foreground: #2d2a3e;
   --muted: #6c6881;
   --border: #dcd6ec;
-  --dither: #e4def4;
   --reference: #cdbff0;
   --reference-stroke: #8f7ec8;
   --adjustable: #f4bfd0;
@@ -121,48 +132,99 @@
   --button: #2d2a3e;
 }
 
+/* Dark mode: follows the system unless the user picks a mode (data-mode). */
 @media (prefers-color-scheme: dark) {
-  :root,
-  [data-theme='sunday-morning'] {
+  html:not([data-mode='light'])[data-theme='sunday-morning'] {
     --background: #1e2024;
     --surface: #272a2f;
     --foreground: #f1efe8;
     --muted: #a9acb1;
     --border: #3d4147;
-    --dither: #2b2e34;
     --button: #f1efe8;
     --button-fg: #1e2024;
+    --dither-alpha: 0.4;
   }
-  [data-theme='botanical'] {
+  html:not([data-mode='light'])[data-theme='botanical'] {
     --background: #1b221c;
     --surface: #232c25;
     --foreground: #eef3e6;
     --muted: #a3b0a5;
     --border: #38443a;
-    --dither: #29332b;
     --button: #eef3e6;
     --button-fg: #1b221c;
+    --dither-alpha: 0.4;
   }
-  [data-theme='soft-retro'] {
+  html:not([data-mode='light'])[data-theme='soft-retro'] {
     --background: #26201c;
     --surface: #2f2823;
     --foreground: #f6ecdd;
     --muted: #b8a695;
     --border: #463c33;
-    --dither: #342c26;
     --button: #f6ecdd;
     --button-fg: #26201c;
+    --dither-alpha: 0.4;
   }
-  [data-theme='daydream'] {
+  html:not([data-mode='light'])[data-theme='daydream'] {
     --background: #1f1d2b;
     --surface: #282638;
     --foreground: #f1eefb;
     --muted: #aeaac4;
     --border: #3e3b54;
-    --dither: #2d2a40;
     --button: #f1eefb;
     --button-fg: #1f1d2b;
+    --dither-alpha: 0.4;
   }
+  html:not([data-mode='light']):not([data-theme]) {
+    --background: #1e2024;
+    --surface: #272a2f;
+    --foreground: #f1efe8;
+    --muted: #a9acb1;
+    --border: #3d4147;
+    --button: #f1efe8;
+    --button-fg: #1e2024;
+    --dither-alpha: 0.4;
+  }
+}
+
+html[data-mode='dark'][data-theme='sunday-morning'] {
+  --background: #1e2024;
+  --surface: #272a2f;
+  --foreground: #f1efe8;
+  --muted: #a9acb1;
+  --border: #3d4147;
+  --button: #f1efe8;
+  --button-fg: #1e2024;
+  --dither-alpha: 0.4;
+}
+html[data-mode='dark'][data-theme='botanical'] {
+  --background: #1b221c;
+  --surface: #232c25;
+  --foreground: #eef3e6;
+  --muted: #a3b0a5;
+  --border: #38443a;
+  --button: #eef3e6;
+  --button-fg: #1b221c;
+  --dither-alpha: 0.4;
+}
+html[data-mode='dark'][data-theme='soft-retro'] {
+  --background: #26201c;
+  --surface: #2f2823;
+  --foreground: #f6ecdd;
+  --muted: #b8a695;
+  --border: #463c33;
+  --button: #f6ecdd;
+  --button-fg: #26201c;
+  --dither-alpha: 0.4;
+}
+html[data-mode='dark'][data-theme='daydream'] {
+  --background: #1f1d2b;
+  --surface: #282638;
+  --foreground: #f1eefb;
+  --muted: #aeaac4;
+  --border: #3e3b54;
+  --button: #f1eefb;
+  --button-fg: #1f1d2b;
+  --dither-alpha: 0.4;
 }
 
 html,

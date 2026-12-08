@@ -9,8 +9,8 @@ export function ResizeDemo() {
   const pw = (ph * person.w) / person.h;
   const gh = 96;
   const gw = (gh * giraffe.w) / giraffe.h;
-  const px = 56;
-  const gx = 120;
+  const px = 76;
+  const gx = 140;
   const shape = (
     sil: typeof person,
     x: number,

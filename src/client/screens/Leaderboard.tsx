@@ -72,7 +72,7 @@ export function LeaderboardScreen({
   useEffect(() => {
     let cancelled = false;
     api
-      .leaderboard(board, 0, 25)
+      .leaderboard(board, 0, 50)
       .then((res) => !cancelled && setData({ board, res }))
       .catch((e: Error) => !cancelled && setError({ board, msg: e.message }));
     return () => {
@@ -153,39 +153,53 @@ export function LeaderboardScreen({
           <Podium entries={entries} />
 
           {rest.length > 0 ? (
-            <ol className="flex flex-col gap-1" start={4}>
-              {rest.map((e, i) => (
-                <li key={i} className={`lb-row${e.isMe ? ' lb-me' : ''}`}>
-                  <span
-                    className="lb-bar"
-                    style={{
-                      width: `${Math.max(2, Math.min(100, (e.score / maxScore) * 100))}%`,
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="mono text-sm"
-                    style={{ width: 28, color: 'var(--muted)' }}
-                  >
-                    {e.rank}
-                  </span>
-                  <span
-                    className="flex-1 truncate text-sm"
-                    style={{ fontWeight: e.isMe ? 600 : 400 }}
-                  >
-                    {e.username}
-                    {e.isMe ? ' (you)' : ''}
-                  </span>
-                  <span className="mono text-sm" style={{ fontWeight: 600 }}>
-                    {e.score}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <section aria-label="Top 50">
+              <h3
+                className="mono text-xs mb-2"
+                style={{
+                  color: 'var(--muted)',
+                  fontWeight: 500,
+                  letterSpacing: '0.06em',
+                }}
+              >
+                TOP 50
+              </h3>
+              <ol className="flex flex-col gap-1" start={4}>
+                {rest.map((e, i) => (
+                  <li key={i} className={`lb-row${e.isMe ? ' lb-me' : ''}`}>
+                    <span
+                      className="lb-bar"
+                      style={{
+                        width: `${Math.max(2, Math.min(100, (e.score / maxScore) * 100))}%`,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="mono text-sm"
+                      style={{ width: 32, color: 'var(--muted)' }}
+                    >
+                      {e.rank}
+                    </span>
+                    <span
+                      className="flex-1 truncate text-sm"
+                      style={{ fontWeight: e.isMe ? 600 : 400 }}
+                    >
+                      {e.username}
+                      {e.isMe ? ' (you)' : ''}
+                    </span>
+                    <span className="mono text-sm" style={{ fontWeight: 600 }}>
+                      {e.score}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ) : null}
 
           <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
-            {loaded.total} player{loaded.total === 1 ? '' : 's'}
+            {loaded.total > 50
+              ? `Showing the top 50 of ${loaded.total} players`
+              : `${loaded.total} player${loaded.total === 1 ? '' : 's'}`}
             {board === 'endless'
               ? ' · score = total points in a run'
               : ' · scores out of 500'}

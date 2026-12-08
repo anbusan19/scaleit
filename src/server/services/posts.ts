@@ -23,7 +23,8 @@ export async function ensureDailyPost(
     await store.hSet(key, { claimedAt: String(now) });
   } else {
     const cur = await store.hGetAll(key);
-    if (cur.state === 'done' && cur.postId) return { status: 'exists', postId: cur.postId };
+    if (cur.state === 'done' && cur.postId)
+      return { status: 'exists', postId: cur.postId };
     const stale = now - Number(cur.claimedAt ?? 0) > CLAIM_TIMEOUT_MS;
     if (cur.state === 'creating' && !stale) return { status: 'in-progress' };
     await store.hSet(key, { state: 'creating', claimedAt: String(now) });

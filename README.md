@@ -219,6 +219,12 @@ All public routes use `/api/`. Obtain identity, installation and post context fr
 | GET | `/api/leaderboard?board=daily\|endless&scope=all\|friends` | Paginated rankings (scores only; no answers); `friends` limits to you and your friends |
 | GET | `/api/friends` | Your friends, incoming and outgoing requests (usernames only) |
 | POST | `/api/friends/{request\|accept\|decline\|cancel\|remove}` | Manage friends by Reddit username; limits: 100 friends, 50 incoming, 30 outgoing requests |
+| GET | `/api/rooms` | Your rooms and pending duel invites |
+| POST | `/api/rooms` | Create a room (`{kind:'room'}`) or a duel with a friend (`{kind:'duel', invite}`) |
+| GET | `/api/rooms/{code}` | Room lobby; other players' scores stay hidden until you finish |
+| POST | `/api/rooms/{code}/join` | Join a room by code, or accept a duel invite |
+| POST | `/api/rooms/{code}/decline` | Decline a duel invite |
+| POST | `/api/rooms/{code}/guess` | Lock a round in a room (server-scored, in order, idempotent) |
 | GET | `/api/run/:mode` | Current practice/endless run, if any |
 | POST | `/api/run/:mode/start` | Start a new practice/endless run |
 | POST | `/api/run/:mode/guess` | Lock one round of a run |
@@ -238,6 +244,8 @@ Response contains the accepted guess, actual ratio, actual dimension, score, fac
 | `post:{date}` | Daily post ID / creation state |
 | `session:{date}:{userId}` | Round progress and accepted guesses |
 | `friends:{userId}`, `friends:in:{userId}`, `friends:out:{userId}` | Hashes of userId to username: friends, incoming and outgoing requests |
+| `room:{code}`, `room:{code}:players`, `room:{code}:scores`, `room:{code}:play:{userId}` | Room settings and puzzles, members, finished totals, one player's locked rounds (7-day expiry) |
+| `rooms:{userId}`, `rooms:in:{userId}` | A player's rooms and pending duel invitations |
 | `leaderboard:{date}` | Sorted set of completed user totals |
 | `profile:{userId}` | Last completed date, current/best streak |
 | `stats:{date}` | Optional derived aggregates |

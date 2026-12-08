@@ -6,7 +6,9 @@
 @import '@fontsource/geist-mono/latin-500.css';
 @import '@fontsource/geist-mono/latin-600.css';
 
-:root {
+/* Themes: every theme keeps the same semantics (cool = reference, warm = adjustable). */
+:root,
+[data-theme='sunday-morning'] {
   --font-sans: 'Google Sans', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
@@ -15,20 +17,15 @@
   --foreground: #292d32;
   --muted: #686b70;
   --border: #ddddd5;
+  --dither: #e6e4d8;
 
-  --periwinkle: #b8c9ef;
-  --peach: #f5bea8;
-  --sage: #c0dcc2;
-  --butter: #f4e4a6;
-  --lavender: #d5c5ec;
-  --rose: #efc5d2;
-
-  --reference: var(--periwinkle);
+  --reference: #b8c9ef;
   --reference-stroke: #7f96cc;
-  --adjustable: var(--peach);
+  --adjustable: #f5bea8;
   --adjustable-stroke: #c98b6f;
-  --success: var(--sage);
-  --warning: var(--butter);
+
+  --success: #c0dcc2;
+  --warning: #f4e4a6;
   --error: #edb8b4;
 
   --button: #292d32;
@@ -44,21 +41,96 @@
   --transition-reveal: 400ms;
 }
 
+[data-theme='botanical'] {
+  --background: #f0f4e8;
+  --surface: #fbfdf6;
+  --foreground: #263228;
+  --muted: #5d6b5f;
+  --border: #d2dac6;
+  --dither: #dde7cf;
+  --reference: #b7d9c3;
+  --reference-stroke: #75a588;
+  --adjustable: #efb89c;
+  --adjustable-stroke: #bf8461;
+  --button: #263228;
+}
+
+[data-theme='soft-retro'] {
+  --background: #f6ecdd;
+  --surface: #fff8ec;
+  --foreground: #3b2f2a;
+  --muted: #7a675c;
+  --border: #e2d1ba;
+  --dither: #ecdcc4;
+  --reference: #a9d0cc;
+  --reference-stroke: #639e98;
+  --adjustable: #f0b27a;
+  --adjustable-stroke: #c0803f;
+  --button: #3b2f2a;
+}
+
+[data-theme='daydream'] {
+  --background: #f3f0fa;
+  --surface: #ffffff;
+  --foreground: #2d2a3e;
+  --muted: #6c6881;
+  --border: #dcd6ec;
+  --dither: #e4def4;
+  --reference: #cdbff0;
+  --reference-stroke: #8f7ec8;
+  --adjustable: #f4bfd0;
+  --adjustable-stroke: #c98aa2;
+  --button: #2d2a3e;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root,
+  [data-theme='sunday-morning'] {
     --background: #1e2024;
     --surface: #272a2f;
     --foreground: #f1efe8;
     --muted: #a9acb1;
     --border: #3d4147;
+    --dither: #2b2e34;
     --button: #f1efe8;
     --button-fg: #1e2024;
+  }
+  [data-theme='botanical'] {
+    --background: #1b221c;
+    --surface: #232c25;
+    --foreground: #eef3e6;
+    --muted: #a3b0a5;
+    --border: #38443a;
+    --dither: #29332b;
+    --button: #eef3e6;
+    --button-fg: #1b221c;
+  }
+  [data-theme='soft-retro'] {
+    --background: #26201c;
+    --surface: #2f2823;
+    --foreground: #f6ecdd;
+    --muted: #b8a695;
+    --border: #463c33;
+    --dither: #342c26;
+    --button: #f6ecdd;
+    --button-fg: #26201c;
+  }
+  [data-theme='daydream'] {
+    --background: #1f1d2b;
+    --surface: #282638;
+    --foreground: #f1eefb;
+    --muted: #aeaac4;
+    --border: #3e3b54;
+    --dither: #2d2a40;
+    --button: #f1eefb;
+    --button-fg: #1f1d2b;
   }
 }
 
 html,
 body {
   background: var(--background);
+  transition: background-color var(--transition-reveal);
   color: var(--foreground);
   font-family: var(--font-sans);
   font-weight: 400;
@@ -204,5 +276,50 @@ input[type='range']:disabled {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+.dither-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.above {
+  position: relative;
+  z-index: 1;
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border);
+  background: none;
+  padding: 6px;
+  cursor: pointer;
+}
+.swatch[aria-pressed='true'] {
+  border-color: var(--foreground);
+}
+.swatch:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.demo-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: demo-grow 3.6s ease-in-out infinite alternate;
+}
+@keyframes demo-grow {
+  from {
+    transform: scale(0.55);
+  }
+  to {
+    transform: scale(1);
   }
 }

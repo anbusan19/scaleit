@@ -74,35 +74,52 @@ export function ScaleCanvas({
   );
 
   const guides = [0.2, 0.4, 0.6, 0.8].map((f) => layout.baselineY * f);
-  const label = (cx: number, name: string, measure: string) => {
-    const x = Math.max(48, Math.min(w - 48, cx));
-    return (
-      <g>
-        <text
-          x={x}
-          y={layout.baselineY + 24}
-          textAnchor="middle"
-          fontSize={name.length > 18 ? 14 : 18}
-          fontWeight={600}
-          fill="var(--foreground)"
-          fontFamily="var(--font-sans)"
-        >
-          {name}
-        </text>
-        <text
-          x={x}
-          y={layout.baselineY + 44}
-          textAnchor="middle"
-          fontSize={14}
-          fontWeight={500}
-          fill="var(--muted)"
-          fontFamily="var(--font-mono)"
-        >
-          {measure}
-        </text>
-      </g>
-    );
-  };
+  const fontFor = (name: string) =>
+    name.length > 22 ? 12 : name.length > 16 ? 14 : 18;
+  const halfOf = (name: string) =>
+    Math.max(30, name.length * fontFor(name) * 0.3) + 6;
+  const refName = round.reference.name;
+  const tgtName = round.target.name;
+  const clampX = (x: number, half: number) =>
+    Math.max(half, Math.min(w - half, x));
+  let refX = clampX(
+    layout.reference.x + layout.reference.w / 2,
+    halfOf(refName)
+  );
+  let tgtX = shownBox
+    ? clampX(shownBox.x + shownBox.w / 2, halfOf(tgtName))
+    : 0;
+  const overlap = refX + halfOf(refName) - (tgtX - halfOf(tgtName));
+  if (shownBox && overlap > 0) {
+    refX = clampX(refX - overlap / 2, halfOf(refName));
+    tgtX = clampX(tgtX + overlap / 2, halfOf(tgtName));
+  }
+  const label = (x: number, name: string, measure: string) => (
+    <g>
+      <text
+        x={x}
+        y={layout.baselineY + 24}
+        textAnchor="middle"
+        fontSize={fontFor(name)}
+        fontWeight={600}
+        fill="var(--foreground)"
+        fontFamily="var(--font-sans)"
+      >
+        {name}
+      </text>
+      <text
+        x={x}
+        y={layout.baselineY + 44}
+        textAnchor="middle"
+        fontSize={14}
+        fontWeight={500}
+        fill="var(--muted)"
+        fontFamily="var(--font-mono)"
+      >
+        {measure}
+      </text>
+    </g>
+  );
 
   return (
     <div ref={ref} className="w-full h-full min-h-[260px]">
@@ -137,15 +154,6 @@ export function ScaleCanvas({
           strokeWidth: 1.5,
           vectorEffect: 'non-scaling-stroke',
         })}
-        {reveal && guessBox
-          ? shape(guessBox, tgtSil, {
-              fill: 'none',
-              stroke: 'var(--foreground)',
-              strokeWidth: 1.5,
-              strokeDasharray: '6 4',
-              vectorEffect: 'non-scaling-stroke',
-            })
-          : null}
         {shownBox
           ? shape(shownBox, tgtSil, {
               fill: 'var(--adjustable)',
@@ -155,15 +163,20 @@ export function ScaleCanvas({
               className: reveal ? 'resize-anim' : '',
             })
           : null}
-        {label(
-          layout.reference.x + layout.reference.w / 2,
-          round.reference.name,
-          fmtMeters(round.referenceDimensionM)
-        )}
+        {reveal && guessBox
+          ? shape(guessBox, tgtSil, {
+              fill: 'none',
+              stroke: 'var(--foreground)',
+              strokeWidth: 1.5,
+              strokeDasharray: '6 4',
+              vectorEffect: 'non-scaling-stroke',
+            })
+          : null}
+        {label(refX, refName, fmtMeters(round.referenceDimensionM))}
         {shownBox
           ? label(
-              shownBox.x + shownBox.w / 2,
-              round.target.name,
+              tgtX,
+              tgtName,
               reveal && actualDimensionM !== undefined
                 ? fmtMeters(actualDimensionM)
                 : '? m'

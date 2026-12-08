@@ -40,7 +40,13 @@ function hexToRgb(hex: string): [number, number, number] {
  * contrast; stronger toward the top and bottom edges so content stays calm.
  * Pauses when hidden and renders a single static frame for reduced motion.
  */
-export function DitherBackground({ theme }: { theme: string }) {
+export function DitherBackground({
+  theme,
+  mode,
+}: {
+  theme: string;
+  mode?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -128,7 +134,7 @@ export function DitherBackground({ theme }: { theme: string }) {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', start);
     };
-  }, [theme]);
+  }, [theme, mode]);
 
   return <canvas ref={ref} className="dither-bg" aria-hidden="true" />;
 }

@@ -68,6 +68,7 @@ export function useTheme() {
     daily,
     mode,
     setTheme: (t: ThemeId) => update({ theme: t }),
+    setMode: (m: Mode) => update({ mode: m }),
     toggleMode: () => update({ mode: mode === 'dark' ? 'light' : 'dark' }),
   };
 }

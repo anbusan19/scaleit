@@ -9,6 +9,25 @@ const BAYER = [
   [15, 7, 13, 5],
 ];
 
+const PALETTE_VARS = [
+  '--periwinkle',
+  '--peach',
+  '--sage',
+  '--butter',
+  '--lavender',
+  '--rose',
+];
+
+function readPalette(): { rgb: [number, number, number][]; alpha: number } {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    rgb: PALETTE_VARS.map((v) => hexToRgb(cs.getPropertyValue(v))),
+    alpha: Math.round(
+      255 * (Number(cs.getPropertyValue('--dither-alpha')) || 0.5)
+    ),
+  };
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return [128, 128, 128];
@@ -36,9 +55,7 @@ export function DitherBackground({ theme }: { theme: string }) {
     let img: ImageData | null = null;
     let raf = 0;
     let last = 0;
-    let rgb = hexToRgb(
-      getComputedStyle(document.documentElement).getPropertyValue('--dither')
-    );
+    let pal = readPalette();
 
     const resize = () => {
       w = Math.max(1, Math.ceil(window.innerWidth / CELL));
@@ -46,13 +63,11 @@ export function DitherBackground({ theme }: { theme: string }) {
       canvas.width = w;
       canvas.height = h;
       img = ctx.createImageData(w, h);
-      rgb = hexToRgb(
-        getComputedStyle(document.documentElement).getPropertyValue('--dither')
-      );
     };
 
     const draw = (t: number) => {
       if (!img) return;
+      pal = readPalette();
       const data = img.data;
       for (let y = 0; y < h; y++) {
         const edge = Math.pow(Math.abs((2 * y) / h - 1), 1.4);
@@ -66,10 +81,21 @@ export function DitherBackground({ theme }: { theme: string }) {
           const on =
             level > ((BAYER[y & 3]![x & 3] as number) + 0.5) / 16 + 0.18;
           const i = (y * w + x) * 4;
-          data[i] = rgb[0];
-          data[i + 1] = rgb[1];
-          data[i + 2] = rgb[2];
-          data[i + 3] = on ? 255 : 0;
+          // Slow drifting color regions pick which pastel each dotted cell uses.
+          const c =
+            0.5 +
+            0.25 * Math.sin(x * 0.022 + t * 0.2) +
+            0.25 * Math.sin(y * 0.026 - t * 0.16 + x * 0.01);
+          const color = pal.rgb[
+            Math.min(
+              pal.rgb.length - 1,
+              Math.max(0, Math.floor(c * pal.rgb.length))
+            )
+          ] as [number, number, number];
+          data[i] = color[0];
+          data[i + 1] = color[1];
+          data[i + 2] = color[2];
+          data[i + 3] = on ? pal.alpha : 0;
         }
       }
       ctx.putImageData(img, 0, 0);

@@ -9,7 +9,18 @@ import {
   submitGuess,
   type Identity,
 } from '../services/session.ts';
-import { getLeaderboard, getRank, getStats } from '../services/leaderboard.ts';
+import {
+  getEndlessLeaderboard,
+  getLeaderboard,
+  getRank,
+  getStats,
+} from '../services/leaderboard.ts';
+import {
+  getRun,
+  isRunMode,
+  startRun,
+  submitRunGuess,
+} from '../services/runs.ts';
 import { keys } from '../services/store.ts';
 import { allowRequest } from '../services/rateLimit.ts';
 import type { ApiError, ResultsResponse } from '../../shared/types.ts';
@@ -115,13 +126,55 @@ api.get('/leaderboard', async (c) => {
   try {
     const who = await identify();
     if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
-    const date = utcDate();
-    const state = await getGameState(store, date, who.userId);
-    if (!state.complete)
-      return fail(c, 403, 'Finish all five rounds to see the leaderboard.');
     const offset = Number(c.req.query('offset') ?? 0);
     const limit = Number(c.req.query('limit') ?? 10);
-    return c.json(await getLeaderboard(store, date, who.userId, offset, limit));
+    const board = c.req.query('board') ?? 'daily';
+    if (board === 'endless') {
+      return c.json(
+        await getEndlessLeaderboard(store, who.userId, offset, limit)
+      );
+    }
+    if (board !== 'daily') return fail(c, 400, 'Unknown leaderboard');
+    return c.json(
+      await getLeaderboard(store, utcDate(), who.userId, offset, limit)
+    );
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.get('/run/:mode', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const mode = c.req.param('mode');
+    if (!isRunMode(mode)) return fail(c, 400, 'Unknown mode');
+    return c.json({ run: await getRun(store, who, mode) });
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/run/:mode/start', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const mode = c.req.param('mode');
+    if (!isRunMode(mode)) return fail(c, 400, 'Unknown mode');
+    return c.json(await startRun(store, who, mode));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/run/:mode/guess', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const mode = c.req.param('mode');
+    if (!isRunMode(mode)) return fail(c, 400, 'Unknown mode');
+    const body: unknown = await c.req.json().catch(() => null);
+    return c.json(await submitRunGuess(store, who, mode, body));
   } catch (e) {
     return handleError(c, e);
   }

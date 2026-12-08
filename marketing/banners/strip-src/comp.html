@@ -7,7 +7,7 @@ canvas{position:absolute;left:0;top:0;width:2500px;height:500px}
 #w{font-weight:700;font-size:140px;letter-spacing:-0.035em;line-height:1}
 #t{font-weight:400;font-size:34px;color:#686b70;letter-spacing:-0.01em}
 </style></head><body><canvas id="c" width="2500" height="500"></canvas>
-
+<div id="plate"><div id="w">scaleit.</div><div id="t">How big is your world?</div></div>
 <script>
 const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
@@ -25,7 +25,7 @@ const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
  rc.setTransform(1,0,0,1,0,0);
  const rd2=rc.getImageData(0,0,2500,500);
  const out=x.createImageData(2500,500);
- const S=4,band=520,start=1250-band/2;
+ const S=4,band=640,start=1250-band/2;
  for(let y=0;y<500;y++)for(let px=0;px<2500;px++){
   const cx=Math.floor(px/S),cy=Math.floor(y/S);
   const p=(px-start)/band;
@@ -35,12 +35,6 @@ const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
   out.data[i]=src.data[i];out.data[i+1]=src.data[i+1];out.data[i+2]=src.data[i+2];out.data[i+3]=255;
  }
  x.putImageData(out,0,0);
- // wordmark: solid cream letters with a flat navy outline, readable on both halves
- await document.fonts.load("700 150px 'Google Sans'");await document.fonts.load("400 40px 'Google Sans'");
- x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
- const draw=(txt,font,y,lw,ls)=>{x.font=font;if('letterSpacing' in x)x.letterSpacing=ls;x.lineWidth=lw;x.strokeStyle='#0b0e1c';x.strokeText(txt,1250,y);x.fillStyle='#f8f7f2';x.fillText(txt,1250,y)};
- draw('scaleit.',"700 190px 'Google Sans'",285,22,'-7px');
- draw('How big is your world?',"400 46px 'Google Sans'",360,12,'-0.5px');
  document.title='ready';
 })();
 </script></body></html>

@@ -2,13 +2,17 @@ import { clamp01, hex, mix, put, ramp, type RGB } from './dither';
 
 type Buf = Uint8ClampedArray;
 
-const GLOW = ['#3a1a10', '#a4491f', '#e8892f', '#f6c067', '#fff1c4'].map(hex);
 const BLACK = hex('#000000');
 
+const HALO = ['#4a2512', '#b55a24', '#ee9a3a', '#fbd28a', '#fff6dc'].map(hex);
+const RING_BLUE = hex('#3c4d78');
+const HOT = hex('#fffaf0');
+
 /**
- * A large "Gargantua"-style black hole: a dark sphere, a thick lensed halo
- * arcing over and under it, and a bright flat disk sweeping across the front
- * with fine concentric streaks that slowly flow.
+ * A full black hole in the style of the film render: a dark sphere hugged by
+ * a white-hot photon ring, a lensed halo that arcs thickly over the top and
+ * more thinly under the bottom, a faint blue outer ring, and a flat tilted
+ * disk that sweeps across the front and tapers to points on both sides.
  */
 export function gargantua(
   d: Buf,
@@ -19,12 +23,13 @@ export function gargantua(
   cy: number,
   R: number
 ): void {
-  const tilt = (-5 * Math.PI) / 180;
+  const tilt = (-7 * Math.PI) / 180;
   const cs = Math.cos(tilt);
   const sn = Math.sin(tilt);
   const a = 4.6 * R;
-  const b = 0.5 * R;
-  const x0 = Math.max(0, Math.floor(cx - 2.2 * R));
+  const b0 = 0.42 * R;
+  const drop = 0.28 * R; // disk plane sits slightly below the center
+  const x0 = Math.max(0, Math.floor(cx - a - 2));
   const x1 = Math.min(w - 1, Math.ceil(cx + a + 2));
   const y0 = Math.max(0, Math.floor(cy - 2.2 * R));
   const y1 = Math.min(h - 1, Math.ceil(cy + 2.2 * R));
@@ -33,84 +38,104 @@ export function gargantua(
       const dx = x - cx;
       const dy = y - cy;
       const r = Math.hypot(dx, dy);
-      // lensed halo, brightest on the upper right
-      if (r >= R && r < R * 1.55) {
-        const k = (r - R) / (R * 0.55);
-        const side =
-          0.55 + 0.45 * ((dx / (r || 1)) * 0.6 - (dy / (r || 1)) * 0.8);
-        const streak = 0.5 + 0.5 * Math.sin(r * 1.7 - t * 0.6);
-        const tone = (1 - k) * side * (0.85 + 0.15 * streak);
-        if (tone > 0.08) put(d, w, h, x, y, ramp(GLOW, tone * 1.05, x, y));
+      if (r < R) {
+        put(d, w, h, x, y, BLACK);
+        continue;
       }
-      if (r < R) put(d, w, h, x, y, BLACK);
+      const up = dy < 0;
+      const flow =
+        0.5 + 0.5 * Math.sin(r * 2.1 - t * 0.7 + (dx / (r || 1)) * 2);
+      if (r < R * 1.07) {
+        put(d, w, h, x, y, HOT);
+      } else if (r < R * (up ? 1.65 : 1.42)) {
+        const reach = R * (up ? 0.58 : 0.35);
+        const k = (r - R * 1.07) / reach;
+        const side = 0.8 + 0.2 * (dx / (r || 1));
+        const tone = (1 - k) * (0.9 + 0.1 * flow) * side * (up ? 1 : 0.8);
+        if (tone > 0.06) put(d, w, h, x, y, ramp(HALO, tone * 1.1, x, y));
+      } else if (r > R * 1.78 && r < R * 1.93) {
+        const k = (r - R * 1.78) / (R * 0.15);
+        if (0.55 * Math.sin(k * Math.PI) > ((x * 3 + y * 7) & 3) / 4 + 0.05)
+          put(d, w, h, x, y, RING_BLUE);
+      }
     }
   }
-  // flat disk drawn over the hole
+  // Flat disk, drawn over everything else.
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const dx = x - cx;
       const dy = y - cy;
       const qx = dx * cs + dy * sn;
-      const qy = -dx * sn + dy * cs;
-      if (qx < -2.4 * R) continue;
-      const e = (qx / a) ** 2;
+      const qy = -dx * sn + dy * cs - drop;
+      const e = Math.abs(qx) / a;
       if (e > 1) continue;
-      // band thickness narrows toward the outer rim
-      const thick = b * (1 - 0.65 * Math.sqrt(e)) + 0.5;
-      const v = Math.abs(qy) / thick;
-      if (v > 1) continue;
-      const rad = Math.abs(qx) / a;
-      const rings =
-        0.5 +
-        0.5 * Math.sin(Math.abs(qx) * 0.9 - t * 0.9 + Math.sign(qx) * 0.5);
-      const heat = clamp01(1 - rad * 0.95) * (1 - v * 0.55);
-      const tone = heat * (0.78 + 0.22 * rings) + (qx < 0 ? -0.1 : 0);
-      if (tone < 0.12) continue;
-      put(d, w, h, x, y, ramp(GLOW, tone * 1.1, x, y));
+      // pointed tips: thickness falls to zero at the ends
+      const thick =
+        b0 * Math.pow(1 - e, 0.85) * (0.55 + 0.45 * Math.min(1, e * 4)) + 0.4;
+      const v = qy / thick;
+      if (Math.abs(v) > 1) continue;
+      const near = clamp01(1 - e * 1.05);
+      const streak =
+        0.5 + 0.5 * Math.sin(Math.abs(qx) * 0.8 + qy * 3.4 - t * 0.8);
+      const core = 1 - Math.abs(v);
+      const tone =
+        near * (0.55 + 0.45 * core) * (0.8 + 0.2 * streak) +
+        (qy > 0 ? -0.08 : 0.06);
+      if (tone < 0.1) continue;
+      put(d, w, h, x, y, ramp(HALO, tone * 1.15, x, y));
     }
   }
 }
 
-const PULSE = hex('#d6e4ff');
-const PULSE_EDGE = hex('#8fb0f0');
-const WHITE = hex('#ffffff');
+const GAL = ['#161a44', '#4a54a8', '#9aa8ec', '#e2eaff', '#ffffff'].map(hex);
 
-/** A pulsar: a bright core with two narrow beams that sweep around. */
-export function pulsar(
+/** Andromeda: a tilted spiral galaxy with a bright core and two companions. */
+export function andromeda(
   d: Buf,
   w: number,
   h: number,
   t: number,
   cx: number,
   cy: number,
-  len: number
+  a: number
 ): void {
-  const ang = t * 0.9;
-  for (const dir of [0, Math.PI]) {
-    const ux = Math.cos(ang + dir);
-    const uy = Math.sin(ang + dir);
-    for (let s = 2; s < len; s++) {
-      const tone = 1 - s / len;
-      const px = Math.round(cx + ux * s);
-      const py = Math.round(cy + uy * s);
-      // dither fades the beam out along its length
-      if (tone > ((px * 3 + py * 5) & 3) / 4 + 0.05) {
-        put(d, w, h, px, py, PULSE);
-        if (s < len * 0.5) put(d, w, h, px + 1, py, PULSE_EDGE);
-      }
+  const tilt = (-32 * Math.PI) / 180;
+  const cs = Math.cos(tilt);
+  const sn = Math.sin(tilt);
+  const b = a * 0.36;
+  const box = Math.ceil(a * 1.05);
+  for (let y = Math.floor(cy - box); y <= cy + box; y++) {
+    for (let x = Math.floor(cx - box); x <= cx + box; x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const qx = dx * cs + dy * sn;
+      const qy = -dx * sn + dy * cs;
+      const e = Math.hypot(qx / a, qy / b);
+      if (e > 1) continue;
+      const phi = Math.atan2(qy / b, qx / a);
+      const arms = 0.5 + 0.5 * Math.cos(2 * phi - 7 * e + t * 0.08);
+      const dust =
+        Math.sin(e * 22 + phi) > 0.85 && e > 0.3 && e < 0.8 ? 0.7 : 1;
+      const tone =
+        (Math.pow(1 - e, 1.4) * (0.45 + 0.75 * arms) + Math.exp(-e * 9) * 0.9) *
+        dust;
+      if (tone < 0.08) continue;
+      put(d, w, h, x, y, ramp(GAL, tone, x, y));
     }
   }
-  const pulse = Math.sin(t * 5.4) > 0.2;
-  const ring = pulse ? PULSE : PULSE_EDGE;
-  for (let i = -2; i <= 2; i++) {
-    put(d, w, h, cx + i, cy, ring);
-    put(d, w, h, cx, cy + i, ring);
+  for (const [ox, oy, r] of [
+    [0.55, -0.62, 0.09],
+    [-0.5, 0.7, 0.06],
+  ] as const) {
+    const px = cx + ox * a;
+    const py = cy + oy * a * 0.5;
+    for (let y = -3; y <= 3; y++)
+      for (let x = -3; x <= 3; x++) {
+        const k = 1 - Math.hypot(x, y) / (r * a * 0.5 + 1.5);
+        if (k > 0.1 && k > ((((x + 9) * 3 + (y + 9) * 5) & 3) / 4) * 0.6)
+          put(d, w, h, Math.round(px + x), Math.round(py + y), GAL[2] as RGB);
+      }
   }
-  put(d, w, h, cx - 1, cy - 1, ring);
-  put(d, w, h, cx + 1, cy - 1, ring);
-  put(d, w, h, cx - 1, cy + 1, ring);
-  put(d, w, h, cx + 1, cy + 1, ring);
-  put(d, w, h, cx, cy, WHITE);
 }
 
 /** A dithered, lit sphere. `color(nx, ny, shade)` picks each pixel. */

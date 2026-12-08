@@ -12,7 +12,7 @@ import {
   darkPlanet,
   gargantua,
   gasGiant,
-  pulsar,
+  andromeda,
   ringedPlanet,
   rustPlanet,
 } from './celestial';
@@ -154,18 +154,10 @@ export function createSpaceRenderer(): Renderer {
 
       const m = Math.min(w, h);
       // A large black hole bleeding in from the left edge.
-      const Rb = Math.max(14, m * 0.17);
-      gargantua(d, w, h, t, w * 0.09, h * 0.22, Rb);
-      darkPlanet(d, w, h, w * 0.27, h * 0.17, Math.max(2, m * 0.016));
-      pulsar(
-        d,
-        w,
-        h,
-        t,
-        Math.round(w * 0.58),
-        Math.round(h * 0.11),
-        Math.round(m * 0.14)
-      );
+      const Rb = Math.max(12, m * 0.14);
+      gargantua(d, w, h, t, w * 0.17, h * 0.23, Rb);
+      darkPlanet(d, w, h, w * 0.33, h * 0.3, Math.max(2, m * 0.016));
+      andromeda(d, w, h, t, w * 0.73, h * 0.2, Math.max(14, m * 0.17));
       ringedPlanet(d, w, h, w * 0.13, h * 0.76, Math.max(5, m * 0.055));
       gasGiant(d, w, h, w * 0.47, h * 0.9, Math.max(6, m * 0.07));
       rustPlanet(d, w, h, w * 0.74, h * 0.46, Math.max(3, m * 0.027));

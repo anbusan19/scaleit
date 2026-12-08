@@ -788,3 +788,46 @@ input[type='range']:disabled {
 .tile.wide .tile-name {
   font-size: 22px;
 }
+
+/* Mode grid: hero on top, a tall tile beside two small ones, a banner below. */
+.bento {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows:
+    minmax(190px, 5fr) minmax(100px, 2.5fr) minmax(100px, 2.5fr)
+    minmax(72px, 1.5fr);
+  gap: 12px;
+}
+.bento > .tile {
+  min-height: 0;
+  height: 100%;
+  flex: none;
+}
+.tile.small .tile-name {
+  font-size: 24px;
+}
+.tile.tall .tile-name {
+  font-size: 32px;
+}
+.tile.banner {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 64px 0 20px;
+}
+.tile.banner .tile-name {
+  margin-top: 0;
+  font-size: 26px;
+}
+.tile.banner .tile-meta {
+  text-align: right;
+}
+.tile.banner .tile-go {
+  top: 50%;
+  transform: translateY(-50%);
+  right: 14px;
+}
+.tile.banner .tile-glyph {
+  opacity: 0.1;
+}

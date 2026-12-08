@@ -60,5 +60,10 @@ export function createMemoryStore(): Store {
     async expire() {
       return undefined;
     },
+    async incrBy(k, n) {
+      const v = Number(strings.get(k) ?? 0) + n;
+      strings.set(k, String(v));
+      return v;
+    },
   };
 }

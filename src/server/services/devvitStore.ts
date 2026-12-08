@@ -15,4 +15,5 @@ export const devvitStore: Store = {
   zRangeDesc: (k, start, stop) =>
     redis.zRange(k, start, stop, { by: 'rank', reverse: true }),
   expire: (k, s) => redis.expire(k, s),
+  incrBy: (k, n) => redis.incrBy(k, n),
 };

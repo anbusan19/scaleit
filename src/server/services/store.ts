@@ -20,6 +20,7 @@ export interface Store {
     stop: number
   ): Promise<{ member: string; score: number }[]>;
   expire(key: string, seconds: number): Promise<unknown>;
+  incrBy(key: string, by: number): Promise<number>;
 }
 
 export const RETENTION_SECONDS = 90 * 24 * 60 * 60;
@@ -31,4 +32,5 @@ export const keys = {
   leaderboard: (date: string) => `leaderboard:${date}`,
   names: (date: string) => `names:${date}`,
   profile: (userId: string) => `profile:${userId}`,
+  rate: (userId: string, window: number) => `rate:${userId}:${window}`,
 };

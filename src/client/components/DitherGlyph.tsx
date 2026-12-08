@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export type Glyph = 'sun' | 'target' | 'infinity' | 'duo';
+export type Glyph = 'sun' | 'target' | 'infinity' | 'duo' | 'versus';
 
 const CELL = 4;
 const BAYER = [
@@ -24,6 +24,14 @@ function coverage(glyph: Glyph, x: number, y: number): number {
     // Concentric rings that fade toward the outside.
     const ring = Math.abs(((r * 4) % 1) - 0.5) < 0.2 ? 1 : 0;
     return r < 0.98 ? ring * (1 - r * 0.45) : 0;
+  }
+  if (glyph === 'versus') {
+    // Two facing rings.
+    const ring = (cx: number) => {
+      const d = Math.hypot(x - cx, y);
+      return Math.abs(d - 0.38) < 0.13 ? 1 : 0;
+    };
+    return Math.max(ring(-0.5), ring(0.5));
   }
   if (glyph === 'duo') {
     // Two overlapping soft discs.

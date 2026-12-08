@@ -23,8 +23,8 @@ import type {
 } from '../../shared/types.ts';
 
 export class GameError extends Error {
-  status: 400 | 401 | 403 | 409;
-  constructor(status: 400 | 401 | 403 | 409, message: string) {
+  status: 400 | 401 | 403 | 404 | 409;
+  constructor(status: 400 | 401 | 403 | 404 | 409, message: string) {
     super(message);
     this.status = status;
   }

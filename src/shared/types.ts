@@ -96,7 +96,7 @@ export type RunMode = Exclude<GameMode, 'daily'>;
 /** Mode-agnostic play state used by the round screens. */
 export type PlayState = {
   id: string;
-  mode: GameMode;
+  mode: GameMode | 'room';
   rounds: PublicRound[];
   reveals: RoundReveal[];
   complete: boolean;
@@ -129,3 +129,52 @@ export const FRIEND_LIMITS = {
 export function isUsername(v: unknown): v is string {
   return typeof v === 'string' && /^[A-Za-z0-9_-]{3,20}$/.test(v);
 }
+
+export type RoomKind = 'room' | 'duel';
+
+export type RoomPlayer = {
+  username: string;
+  isMe: boolean;
+  status: 'invited' | 'playing' | 'finished';
+  /** Rounds locked so far. */
+  rounds: number;
+  /** Hidden (null) until the viewer has finished, so nobody plays to beat a known number. */
+  score: number | null;
+};
+
+export type RoomView = {
+  code: string;
+  kind: RoomKind;
+  host: string;
+  hostIsMe: boolean;
+  /** Only members see the player list. */
+  players: RoomPlayer[];
+  playerCount: number;
+  max: number;
+  joined: boolean;
+  canJoin: boolean;
+  declined: boolean;
+  /** Your play state once joined. */
+  you: PlayState | null;
+  /** Duel outcome once both players have finished. */
+  outcome: 'win' | 'lose' | 'tie' | null;
+};
+
+export type RoomSummary = {
+  code: string;
+  kind: RoomKind;
+  host: string;
+  hostIsMe: boolean;
+  playerCount: number;
+  /** Whether you have finished your five rounds. */
+  done: boolean;
+};
+
+export type RoomsList = {
+  rooms: RoomSummary[];
+  /** Duel invitations waiting for your answer. */
+  invites: { code: string; from: string }[];
+};
+
+export const ROOM_LIMITS = { players: 12, perUser: 20, inbox: 20 } as const;
+export const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { GameState, PlayState, RunMode } from '../../shared/types';
 import { dayIndex, secondsUntilNextUtcDay } from '../../shared/theme';
@@ -29,13 +29,15 @@ function useCountdown() {
   return `${p(Math.floor(secs / 3600))}:${p(Math.floor((secs % 3600) / 60))}:${p(secs % 60)}`;
 }
 
+type TileVariant = 'hero' | 'tall' | 'small' | 'banner';
+
 function Tile({
   name,
   meta,
   color,
   onClick,
-  featured = false,
-  wide = false,
+  variant,
+  area,
   glyph,
   children,
 }: {
@@ -43,16 +45,17 @@ function Tile({
   meta: string;
   color: string;
   onClick: () => void;
-  featured?: boolean;
-  wide?: boolean;
+  variant: TileVariant;
+  /** Grid placement. */
+  area: CSSProperties;
   glyph: Glyph;
   children?: ReactNode;
 }) {
   return (
     <button
       type="button"
-      className={`tile${featured ? ' featured' : ''}${wide ? ' wide' : ''}`}
-      style={{ background: color }}
+      className={`tile ${variant}`}
+      style={{ background: color, ...area }}
       onClick={onClick}
     >
       <DitherGlyph glyph={glyph} />
@@ -60,7 +63,7 @@ function Tile({
       <span className="tile-name">{name}</span>
       {children}
       <span className="tile-go" aria-hidden="true">
-        <ArrowRight size={20} />
+        <ArrowRight size={variant === 'banner' ? 18 : 20} />
       </span>
     </button>
   );
@@ -110,10 +113,11 @@ export function Hub({
   const done = daily?.reveals.length ?? 0;
 
   return (
-    <div className="flex flex-col gap-4 fade-in pt-2 flex-1">
-      <nav aria-label="Game modes" className="flex flex-col gap-3 flex-1">
+    <div className="flex flex-col fade-in pt-2 flex-1">
+      <nav aria-label="Game modes" className="bento">
         <Tile
-          featured
+          variant="hero"
+          area={{ gridColumn: '1 / 3', gridRow: '1' }}
           glyph="sun"
           name="Daily"
           meta={dailyMeta}
@@ -144,44 +148,46 @@ export function Hub({
             NEXT IN {countdown}
           </span>
         </Tile>
-        <div className="grid grid-cols-2 gap-3 tile-row">
-          <Tile
-            glyph="target"
-            name="Practice"
-            meta={runMeta('practice', 'Unranked')}
-            color="var(--sage)"
-            onClick={() => onOpen('practice')}
-          />
-          <Tile
-            glyph="infinity"
-            name="Endless"
-            meta={runMeta('endless', 'Until under 50')}
-            color="var(--lavender)"
-            onClick={() => onOpen('endless')}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Tile
-            wide
-            glyph="duo"
-            name="Rooms"
-            meta="Share a code"
-            color="var(--rose)"
-            onClick={() => onOpen('rooms')}
-          />
-          <Tile
-            wide
-            glyph="versus"
-            name="Duel"
-            meta={
-              invites > 0
-                ? `${invites} invite${invites === 1 ? '' : 's'}`
-                : 'With a friend'
-            }
-            color="var(--periwinkle)"
-            onClick={() => onOpen('duel')}
-          />
-        </div>
+        <Tile
+          variant="tall"
+          area={{ gridColumn: '1', gridRow: '2 / 4' }}
+          glyph="target"
+          name="Practice"
+          meta={runMeta('practice', 'Unranked')}
+          color="var(--sage)"
+          onClick={() => onOpen('practice')}
+        />
+        <Tile
+          variant="small"
+          area={{ gridColumn: '2', gridRow: '2' }}
+          glyph="infinity"
+          name="Endless"
+          meta={runMeta('endless', 'Until under 50')}
+          color="var(--lavender)"
+          onClick={() => onOpen('endless')}
+        />
+        <Tile
+          variant="small"
+          area={{ gridColumn: '2', gridRow: '3' }}
+          glyph="duo"
+          name="Rooms"
+          meta="Share a code"
+          color="var(--rose)"
+          onClick={() => onOpen('rooms')}
+        />
+        <Tile
+          variant="banner"
+          area={{ gridColumn: '1 / 3', gridRow: '4' }}
+          glyph="versus"
+          name="Duel"
+          meta={
+            invites > 0
+              ? `${invites} invite${invites === 1 ? '' : 's'} waiting`
+              : 'Challenge a friend'
+          }
+          color="var(--periwinkle)"
+          onClick={() => onOpen('duel')}
+        />
       </nav>
     </div>
   );

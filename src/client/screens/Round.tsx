@@ -52,7 +52,7 @@ export function RoundScreen({
         </p>
       </div>
 
-      <div className="surface flex-1 min-h-[280px]">
+      <div className="surface flex-1 min-h-[300px] relative overflow-hidden">
         <ScaleCanvas
           round={round}
           ratio={ratio}

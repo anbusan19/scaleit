@@ -85,7 +85,7 @@ export function DitherBackground({
             0.14 * Math.sin((x + y) * 0.035 + t * 0.3);
           const level = v * (0.25 + 0.75 * edge);
           const on =
-            level > ((BAYER[y & 3]![x & 3] as number) + 0.5) / 16 + 0.18;
+            level > ((BAYER[y & 3]![x & 3] as number) + 0.5) / 16 + 0.26;
           const i = (y * w + x) * 4;
           // Slow drifting color regions pick which pastel each dotted cell uses.
           const c =

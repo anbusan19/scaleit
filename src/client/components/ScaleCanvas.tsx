@@ -122,7 +122,7 @@ export function ScaleCanvas({
   );
 
   return (
-    <div ref={ref} className="w-full h-full min-h-[260px]">
+    <div ref={ref} className="absolute inset-0">
       <svg
         width={w}
         height={h}

@@ -108,3 +108,24 @@ export type PlayState = {
 export type RunGuessResponse = { reveal: RoundReveal; state: PlayState };
 
 export type BoardId = 'daily' | 'endless';
+
+export type FriendsState = {
+  friends: string[];
+  /** Usernames that asked to be your friend. */
+  incoming: string[];
+  /** Usernames you asked and who have not answered. */
+  outgoing: string[];
+};
+
+export type FriendAction =
+  'request' | 'accept' | 'decline' | 'cancel' | 'remove';
+
+export const FRIEND_LIMITS = {
+  friends: 100,
+  incoming: 50,
+  outgoing: 30,
+} as const;
+
+export function isUsername(v: unknown): v is string {
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{3,20}$/.test(v);
+}

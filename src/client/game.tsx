@@ -1,73 +1,131 @@
 import './index.css';
 
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { navigateTo } from '@devvit/web/client';
-import { useCounter } from './hooks/useCounter';
+import type { GameState, ResultsResponse, RoundReveal } from '../shared/types';
+import { api } from './lib/api';
+import { Progress } from './components/Progress';
+import { RoundScreen } from './screens/Round';
+import { ResultsScreen } from './screens/Results';
 
 export const App = () => {
-  const { count, username, loading, increment, decrement } = useCounter();
+  const [game, setGame] = useState<GameState | null>(null);
+  const [results, setResults] = useState<ResultsResponse | null>(null);
+  const [pending, setPending] = useState<RoundReveal | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .game()
+      .then(async (g) => {
+        const r = g.complete ? await api.results() : null;
+        if (cancelled) return;
+        setLoadError(null);
+        setGame(g);
+        setResults(r);
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setLoadError(e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
+
+  if (loadError) {
+    return (
+      <div className="p-6 flex flex-col gap-3 items-center" role="alert">
+        <p>{loadError}</p>
+        <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!game)
+    return <p className="p-6 text-center">Loading today&apos;s challenge…</p>;
+
+  if (results && !pending) {
+    return (
+      <main className="p-3 max-w-xl mx-auto">
+        <ResultsScreen results={results} />
+      </main>
+    );
+  }
+
+  const played = game.reveals.length;
+  const roundIndex = pending ? pending.roundIndex : played;
+  const round = game.rounds[roundIndex];
+  if (!round) return <p className="p-6 text-center">Something went wrong.</p>;
+  const runningScore = game.reveals.reduce((s, r) => s + r.score, 0);
+
+  const lock = async (ratio: number) => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await api.guess(game.challengeId, roundIndex, ratio);
+      setPending(res.reveal);
+      setGame({
+        ...game,
+        reveals: [
+          ...game.reveals.filter((r) => r.roundIndex !== roundIndex),
+          res.reveal,
+        ],
+        complete: res.complete,
+        totalScore: res.totalScore,
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const next = async () => {
+    setPending(null);
+    if (game.complete) {
+      try {
+        setResults(await api.results());
+      } catch (e) {
+        setLoadError((e as Error).message);
+      }
+    }
+  };
+
   return (
-    <div className="flex relative flex-col justify-center items-center min-h-screen gap-4 bg-white dark:bg-gray-900">
-      <img
-        className="object-contain w-1/2 max-w-[250px] mx-auto"
-        src="/snoo.png"
-        alt="Snoo"
-      />
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
-          {username ? `Hey ${username} 👋` : ''}
+    <main className="p-3 max-w-xl mx-auto flex flex-col gap-3 h-screen">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-lg font-extrabold">
+          ScaleIt{' '}
+          <span
+            className="font-normal text-sm"
+            style={{ color: 'var(--muted)' }}
+          >
+            #{String(game.number).padStart(3, '0')} · round {roundIndex + 1} of
+            5
+          </span>
         </h1>
-        <p className="text-base text-center text-gray-600 dark:text-gray-300">
-          Edit{' '}
-          <span className="bg-[#e5ebee] dark:bg-gray-700 px-1 py-0.5 rounded">
-            src/client/game.tsx
-          </span>{' '}
-          to get started.
-        </p>
-      </div>
-      <div className="flex items-center justify-center mt-5">
-        <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-14 h-14 text-[2.5em] rounded-full cursor-pointer font-mono leading-none transition-colors hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={decrement}
-          disabled={loading}
-        >
-          -
-        </button>
-        <span className="text-[1.8em] font-medium mx-5 min-w-[50px] text-center leading-none text-gray-900 dark:text-white">
-          {loading ? '...' : count}
-        </span>
-        <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-14 h-14 text-[2.5em] rounded-full cursor-pointer font-mono leading-none transition-colors hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={increment}
-          disabled={loading}
-        >
-          +
-        </button>
-      </div>
-      <footer className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 text-[0.8em] text-gray-600 dark:text-gray-400">
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://developers.reddit.com/docs')}
-        >
-          Docs
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://www.reddit.com/r/Devvit')}
-        >
-          r/Devvit
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://discord.com/invite/R7yu2wh9Qz')}
-        >
-          Discord
-        </button>
-      </footer>
-    </div>
+        <Progress
+          current={pending ? roundIndex + 1 : roundIndex}
+          score={runningScore}
+        />
+      </header>
+      <RoundScreen
+        key={roundIndex}
+        round={round}
+        reveal={pending}
+        submitting={submitting}
+        error={error}
+        isLast={roundIndex === 4}
+        onLock={(r) => void lock(r)}
+        onNext={() => void next()}
+      />
+    </main>
   );
 };
 

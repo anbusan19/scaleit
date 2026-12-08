@@ -8,8 +8,18 @@ const D = '2026-12-08';
 
 async function seed() {
   const s = createMemoryStore();
-  for (const [id, score] of [['a', 400], ['b', 400], ['c', 250], ['d', 500]] as const) {
-    await finalizeCompletion(s, D, { userId: id, username: `user_${id}` }, score);
+  for (const [id, score] of [
+    ['a', 400],
+    ['b', 400],
+    ['c', 250],
+    ['d', 500],
+  ] as const) {
+    await finalizeCompletion(
+      s,
+      D,
+      { userId: id, username: `user_${id}` },
+      score
+    );
   }
   return s;
 }
@@ -39,7 +49,10 @@ test('leaderboard pages, caps limit and flags me', async () => {
   const s = await seed();
   const lb = await getLeaderboard(s, D, 'c', 0, 1000);
   assert.equal(lb.entries.length, 4);
-  assert.deepEqual(lb.entries.map((e) => e.rank), [1, 2, 2, 4]);
+  assert.deepEqual(
+    lb.entries.map((e) => e.rank),
+    [1, 2, 2, 4]
+  );
   assert.ok(lb.entries.find((e) => e.username === 'user_c')!.isMe);
   assert.equal((await getLeaderboard(s, D, 'c', 3, 10)).entries.length, 1);
 });

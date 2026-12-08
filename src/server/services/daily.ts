@@ -13,7 +13,10 @@ export function utcDate(now: Date = new Date()): string {
 
 export function dayIndex(date: string): number {
   if (!isChallengeId(date)) throw new Error('Invalid challenge date');
-  return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${LAUNCH_DATE}T00:00:00Z`)) / DAY_MS);
+  return Math.round(
+    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${LAUNCH_DATE}T00:00:00Z`)) /
+      DAY_MS
+  );
 }
 
 export function challengeNumber(date: string): number {
@@ -46,12 +49,17 @@ function shuffled<T>(items: readonly T[], seed: number): T[] {
  * Each epoch shuffles the pool once and hands out consecutive chunks of five,
  * so puzzles do not repeat within an epoch (floor(pool / 5) days).
  */
-export function selectPuzzleIds(date: string, pool: readonly PuzzleRound[] = PUZZLES): string[] {
+export function selectPuzzleIds(
+  date: string,
+  pool: readonly PuzzleRound[] = PUZZLES
+): string[] {
   const perEpoch = Math.floor(pool.length / ROUND_COUNT);
   if (perEpoch < 1) throw new Error('Puzzle pool too small');
   const n = Math.max(0, dayIndex(date));
   const epoch = Math.floor(n / perEpoch);
   const slot = n % perEpoch;
   const order = shuffled(pool, SELECTION_VERSION * 1_000_003 + epoch);
-  return order.slice(slot * ROUND_COUNT, slot * ROUND_COUNT + ROUND_COUNT).map((x) => x.id);
+  return order
+    .slice(slot * ROUND_COUNT, slot * ROUND_COUNT + ROUND_COUNT)
+    .map((x) => x.id);
 }

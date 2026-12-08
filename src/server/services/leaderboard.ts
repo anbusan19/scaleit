@@ -1,10 +1,17 @@
 import { keys, type Store } from './store.ts';
-import type { CommunityStats, LeaderboardResponse } from '../../shared/types.ts';
+import type {
+  CommunityStats,
+  LeaderboardResponse,
+} from '../../shared/types.ts';
 
 export const MAX_PAGE = 50;
 const SCAN_CAP = 5000;
 
-export async function getStats(store: Store, date: string, myScore: number | null): Promise<CommunityStats> {
+export async function getStats(
+  store: Store,
+  date: string,
+  myScore: number | null
+): Promise<CommunityStats> {
   const all = await store.zRangeDesc(keys.leaderboard(date), 0, SCAN_CAP - 1);
   const distribution = new Array<number>(11).fill(0);
   let sum = 0;
@@ -13,17 +20,25 @@ export async function getStats(store: Store, date: string, myScore: number | nul
     sum += score;
   }
   const playerCount = all.length;
-  const below = myScore === null ? 0 : all.filter((e) => e.score < myScore).length;
+  const below =
+    myScore === null ? 0 : all.filter((e) => e.score < myScore).length;
   return {
     playerCount,
     average: playerCount ? Math.round((sum / playerCount) * 10) / 10 : null,
     distribution,
-    percentile: myScore !== null && playerCount ? Math.round((below / playerCount) * 100) : null,
+    percentile:
+      myScore !== null && playerCount
+        ? Math.round((below / playerCount) * 100)
+        : null,
   };
 }
 
 /** Competition ranking: equal totals share a rank. */
-export async function getRank(store: Store, date: string, myScore: number | null): Promise<number | null> {
+export async function getRank(
+  store: Store,
+  date: string,
+  myScore: number | null
+): Promise<number | null> {
   if (myScore === null) return null;
   const all = await store.zRangeDesc(keys.leaderboard(date), 0, SCAN_CAP - 1);
   return all.filter((e) => e.score > myScore).length + 1;
@@ -39,7 +54,10 @@ export async function getLeaderboard(
   const safeOffset = Math.max(0, Math.floor(offset) || 0);
   const safeLimit = Math.min(MAX_PAGE, Math.max(1, Math.floor(limit) || 10));
   const key = keys.leaderboard(date);
-  const [total, all] = await Promise.all([store.zCard(key), store.zRangeDesc(key, 0, SCAN_CAP - 1)]);
+  const [total, all] = await Promise.all([
+    store.zCard(key),
+    store.zRangeDesc(key, 0, SCAN_CAP - 1),
+  ]);
   const names = await store.hGetAll(keys.names(date));
   const page = all.slice(safeOffset, safeOffset + safeLimit);
   const entries = page.map((e) => ({

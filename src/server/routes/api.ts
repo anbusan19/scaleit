@@ -3,7 +3,12 @@ import type { Context } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import { devvitStore } from '../services/devvitStore.ts';
 import { utcDate } from '../services/daily.ts';
-import { GameError, getGameState, submitGuess, type Identity } from '../services/session.ts';
+import {
+  GameError,
+  getGameState,
+  submitGuess,
+  type Identity,
+} from '../services/session.ts';
 import { getLeaderboard, getRank, getStats } from '../services/leaderboard.ts';
 import { keys } from '../services/store.ts';
 import type { ApiError, ResultsResponse } from '../../shared/types.ts';
@@ -19,13 +24,20 @@ async function identify(): Promise<Identity | null> {
   return { userId, username };
 }
 
-function fail(c: Context, status: 400 | 401 | 403 | 409 | 500, message: string) {
+function fail(
+  c: Context,
+  status: 400 | 401 | 403 | 409 | 500,
+  message: string
+) {
   return c.json<ApiError>({ status: 'error', message }, status);
 }
 
 function handleError(c: Context, error: unknown) {
   if (error instanceof GameError) return fail(c, error.status, error.message);
-  console.error('API error:', error instanceof Error ? error.message : 'unknown');
+  console.error(
+    'API error:',
+    error instanceof Error ? error.message : 'unknown'
+  );
   return fail(c, 500, 'Something went wrong. Please try again.');
 }
 
@@ -66,7 +78,8 @@ api.get('/game/results', async (c) => {
     if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
     const date = utcDate();
     const state = await getGameState(store, date, who.userId);
-    if (!state.complete) return fail(c, 403, 'Finish all five rounds to see results.');
+    if (!state.complete)
+      return fail(c, 403, 'Finish all five rounds to see results.');
     const [stats, rank, profile] = await Promise.all([
       getStats(store, date, state.totalScore),
       getRank(store, date, state.totalScore),
@@ -76,7 +89,10 @@ api.get('/game/results', async (c) => {
       state,
       stats,
       rank,
-      streak: { current: Number(profile.current ?? 0), best: Number(profile.best ?? 0) },
+      streak: {
+        current: Number(profile.current ?? 0),
+        best: Number(profile.best ?? 0),
+      },
     });
   } catch (e) {
     return handleError(c, e);
@@ -89,7 +105,8 @@ api.get('/leaderboard', async (c) => {
     if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
     const date = utcDate();
     const state = await getGameState(store, date, who.userId);
-    if (!state.complete) return fail(c, 403, 'Finish all five rounds to see the leaderboard.');
+    if (!state.complete)
+      return fail(c, 403, 'Finish all five rounds to see the leaderboard.');
     const offset = Number(c.req.query('offset') ?? 0);
     const limit = Number(c.req.query('limit') ?? 10);
     return c.json(await getLeaderboard(store, date, who.userId, offset, limit));

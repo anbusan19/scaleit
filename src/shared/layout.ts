@@ -12,7 +12,10 @@ export type Layout = {
 };
 
 /** World extents when the measured axis has length `dim` (reference dimension = 1). */
-export function worldSize(shape: ShapeSpec, dim: number): { w: number; h: number } {
+export function worldSize(
+  shape: ShapeSpec,
+  dim: number
+): { w: number; h: number } {
   return shape.axis === 'height'
     ? { w: (dim * shape.w) / shape.h, h: dim }
     : { w: dim, h: (dim * shape.h) / shape.w };
@@ -49,7 +52,12 @@ export function computeLayout(opts: {
   const totalW = worldW * scale + gapPx;
   const left = pad + (availW - totalW) / 2;
   const baselineY = opts.height - pad;
-  const refBox: Box = { x: left, y: baselineY - ref.h * scale, w: ref.w * scale, h: ref.h * scale };
+  const refBox: Box = {
+    x: left,
+    y: baselineY - ref.h * scale,
+    w: ref.w * scale,
+    h: ref.h * scale,
+  };
   const tx = left + ref.w * scale + gapPx;
   return {
     scale,

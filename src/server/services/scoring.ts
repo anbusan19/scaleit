@@ -7,7 +7,12 @@ const ZERO_AT = Math.log(2);
 
 /** Round score 0-100 based on multiplicative (log-ratio) error. */
 export function scoreRound(guess: number, actual: number): number {
-  if (!Number.isFinite(guess) || !Number.isFinite(actual) || guess <= 0 || actual <= 0) {
+  if (
+    !Number.isFinite(guess) ||
+    !Number.isFinite(actual) ||
+    guess <= 0 ||
+    actual <= 0
+  ) {
     throw new Error('Invalid ratio');
   }
   const error = Math.abs(Math.log(guess / actual));
@@ -17,7 +22,12 @@ export function scoreRound(guess: number, actual: number): number {
 
 /** Signed percentage error shown on reveal: 100 * (guess / actual - 1). */
 export function percentError(guess: number, actual: number): number {
-  if (!Number.isFinite(guess) || !Number.isFinite(actual) || guess <= 0 || actual <= 0) {
+  if (
+    !Number.isFinite(guess) ||
+    !Number.isFinite(actual) ||
+    guess <= 0 ||
+    actual <= 0
+  ) {
     throw new Error('Invalid ratio');
   }
   return 100 * (guess / actual - 1);

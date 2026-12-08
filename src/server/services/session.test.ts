@@ -35,13 +35,21 @@ test('plays five rounds in order and completes', async () => {
   for (let i = 0; i < 5; i++) {
     const state = await getGameState(store, DATE, me.userId);
     const round = state.rounds[i]!;
-    last = await submitGuess(store, DATE, me, req(i, Math.sqrt(round.minRatio * round.maxRatio)));
+    last = await submitGuess(
+      store,
+      DATE,
+      me,
+      req(i, Math.sqrt(round.minRatio * round.maxRatio))
+    );
     assert.equal(last.reveal.roundIndex, i);
   }
   assert.ok(last!.complete);
   assert.equal(last!.nextRoundIndex, null);
   assert.ok(last!.totalScore <= 500);
-  assert.equal(await store.zScore(keys.leaderboard(DATE), me.userId), last!.totalScore);
+  assert.equal(
+    await store.zScore(keys.leaderboard(DATE), me.userId),
+    last!.totalScore
+  );
 });
 
 test('locked round returns saved reveal and cannot be changed', async () => {
@@ -49,7 +57,12 @@ test('locked round returns saved reveal and cannot be changed', async () => {
   const state = await getGameState(store, DATE, me.userId);
   const mid = Math.sqrt(state.rounds[0]!.minRatio * state.rounds[0]!.maxRatio);
   const first = await submitGuess(store, DATE, me, req(0, mid));
-  const again = await submitGuess(store, DATE, me, req(0, state.rounds[0]!.minRatio * 1.5));
+  const again = await submitGuess(
+    store,
+    DATE,
+    me,
+    req(0, state.rounds[0]!.minRatio * 1.5)
+  );
   assert.deepEqual(again.reveal, first.reveal);
 });
 
@@ -67,12 +80,30 @@ test('rejects out-of-order, invalid, out-of-range and expired requests', async (
   const store = createMemoryStore();
   const r = (await getGameState(store, DATE, me.userId)).rounds[0]!;
   const mid = Math.sqrt(r.minRatio * r.maxRatio);
-  await assert.rejects(submitGuess(store, DATE, me, req(2, mid)), (e: GameError) => e.status === 409);
-  await assert.rejects(submitGuess(store, DATE, me, req(0, -1)), (e: GameError) => e.status === 400);
-  await assert.rejects(submitGuess(store, DATE, me, req(0, r.maxRatio * 10)), (e: GameError) => e.status === 400);
-  await assert.rejects(submitGuess(store, DATE, me, req(0, mid, '2026-12-07')), (e: GameError) => e.status === 409);
-  await assert.rejects(submitGuess(store, DATE, me, null), (e: GameError) => e.status === 400);
-  await assert.rejects(submitGuess(store, DATE, me, { ...req(0, mid), requestId: 'x' }), (e: GameError) => e.status === 400);
+  await assert.rejects(
+    submitGuess(store, DATE, me, req(2, mid)),
+    (e: GameError) => e.status === 409
+  );
+  await assert.rejects(
+    submitGuess(store, DATE, me, req(0, -1)),
+    (e: GameError) => e.status === 400
+  );
+  await assert.rejects(
+    submitGuess(store, DATE, me, req(0, r.maxRatio * 10)),
+    (e: GameError) => e.status === 400
+  );
+  await assert.rejects(
+    submitGuess(store, DATE, me, req(0, mid, '2026-12-07')),
+    (e: GameError) => e.status === 409
+  );
+  await assert.rejects(
+    submitGuess(store, DATE, me, null),
+    (e: GameError) => e.status === 400
+  );
+  await assert.rejects(
+    submitGuess(store, DATE, me, { ...req(0, mid), requestId: 'x' }),
+    (e: GameError) => e.status === 400
+  );
 });
 
 test('snapshot is persisted and reused', async () => {
@@ -80,16 +111,38 @@ test('snapshot is persisted and reused', async () => {
   await getGameState(store, DATE, me.userId);
   const raw = await store.get(keys.daily(DATE));
   assert.ok(raw);
-  await store.set(keys.daily(DATE), JSON.stringify({ ...JSON.parse(raw), puzzleIds: [...JSON.parse(raw).puzzleIds].reverse() }));
+  await store.set(
+    keys.daily(DATE),
+    JSON.stringify({
+      ...JSON.parse(raw),
+      puzzleIds: [...JSON.parse(raw).puzzleIds].reverse(),
+    })
+  );
   const state = await getGameState(store, DATE, me.userId);
-  assert.equal(state.rounds[0]!.target.assetId, getObject(JSON.parse((await store.get(keys.daily(DATE)))!).puzzleIds[0].split('-')[1]).assetId);
+  assert.equal(
+    state.rounds[0]!.target.assetId,
+    getObject(
+      JSON.parse((await store.get(keys.daily(DATE)))!).puzzleIds[0].split(
+        '-'
+      )[1]
+    ).assetId
+  );
 });
 
-async function playAll(store: ReturnType<typeof createMemoryStore>, date: string, who = me) {
+async function playAll(
+  store: ReturnType<typeof createMemoryStore>,
+  date: string,
+  who = me
+) {
   const rounds = (await getGameState(store, date, who.userId)).rounds;
   for (let i = 0; i < 5; i++) {
     const rd = rounds[i]!;
-    await submitGuess(store, date, who, req(i, Math.sqrt(rd.minRatio * rd.maxRatio), date));
+    await submitGuess(
+      store,
+      date,
+      who,
+      req(i, Math.sqrt(rd.minRatio * rd.maxRatio), date)
+    );
   }
 }
 

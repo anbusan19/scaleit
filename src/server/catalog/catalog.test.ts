@@ -23,7 +23,10 @@ test('every puzzle references known objects and its answer fits the range with m
     getObject(pz.referenceId);
     getObject(pz.targetId);
     const r = actualRatio(pz);
-    assert.ok(r > pz.minRatio * 1.2 && r < pz.maxRatio / 1.2, `${pz.id} ratio ${r} out of range`);
+    assert.ok(
+      r > pz.minRatio * 1.2 && r < pz.maxRatio / 1.2,
+      `${pz.id} ratio ${r} out of range`
+    );
     assert.ok(pz.fact.length > 0);
   }
 });

@@ -68,7 +68,11 @@ export const SILHOUETTES: Record<string, Silhouette> = {
     d: 'M0 14 Q20 2 50 6 Q80 10 92 4 L100 0 L98 10 L100 20 L92 14 Q80 24 50 22 Q20 24 0 14Z',
   },
   goal: { w: 100, h: 33, d: 'M0 0 H100 V33 H97 V3 H3 V33 H0Z' },
-  tennisnet: { w: 100, h: 30, d: 'M0 0 H4 V30 H0Z M96 0 H100 V30 H96Z M4 4 H96 V9 H4Z' },
+  tennisnet: {
+    w: 100,
+    h: 30,
+    d: 'M0 0 H4 V30 H0Z M96 0 H100 V30 H96Z M4 4 H96 V9 H4Z',
+  },
   bottle: {
     w: 25,
     h: 100,

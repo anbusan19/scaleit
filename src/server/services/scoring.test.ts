@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreRound, percentError, totalScore, MAX_TOTAL_SCORE } from './scoring.ts';
+import {
+  scoreRound,
+  percentError,
+  totalScore,
+  MAX_TOTAL_SCORE,
+} from './scoring.ts';
 
 test('exact match scores 100', () => {
   assert.equal(scoreRound(3.056, 3.056), 100);
@@ -28,7 +33,13 @@ test('factor-of-two beyond tolerance clamps to zero', () => {
 });
 
 test('invalid input throws', () => {
-  for (const [g, a] of [[0, 1], [-1, 1], [1, 0], [NaN, 1], [1, Infinity]] as const) {
+  for (const [g, a] of [
+    [0, 1],
+    [-1, 1],
+    [1, 0],
+    [NaN, 1],
+    [1, Infinity],
+  ] as const) {
     assert.throws(() => scoreRound(g, a), /Invalid ratio/);
   }
 });

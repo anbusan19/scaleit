@@ -72,7 +72,12 @@ export type ResultsResponse = {
   streak: { current: number; best: number };
 };
 
-export type LeaderboardEntry = { rank: number; username: string; score: number; isMe: boolean };
+export type LeaderboardEntry = {
+  rank: number;
+  username: string;
+  score: number;
+  isMe: boolean;
+};
 
 export type LeaderboardResponse = {
   entries: LeaderboardEntry[];

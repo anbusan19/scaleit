@@ -12,6 +12,7 @@ export const devvitStore: Store = {
   zAdd: (k, m) => redis.zAdd(k, m),
   zScore: (k, m) => redis.zScore(k, m),
   zCard: (k) => redis.zCard(k),
-  zRangeDesc: (k, start, stop) => redis.zRange(k, start, stop, { by: 'rank', reverse: true }),
+  zRangeDesc: (k, start, stop) =>
+    redis.zRange(k, start, stop, { by: 'rank', reverse: true }),
   expire: (k, s) => redis.expire(k, s),
 };

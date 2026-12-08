@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectPuzzleIds, challengeNumber, utcDate, dayIndex } from './daily.ts';
+import {
+  selectPuzzleIds,
+  challengeNumber,
+  utcDate,
+  dayIndex,
+} from './daily.ts';
 
 test('challenge numbering starts at 1 on launch date', () => {
   assert.equal(challengeNumber('2026-12-08'), 1);

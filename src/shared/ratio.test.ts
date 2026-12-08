@@ -13,6 +13,8 @@ test('midpoint is geometric mean (ratio 1 for 0.1-10)', () => {
 
 test('round trip', () => {
   for (const r of [0.2, 1, 3.056, 7]) {
-    assert.ok(Math.abs(sliderToRatio(ratioToSlider(r, 0.1, 10), 0.1, 10) - r) < 1e-9);
+    assert.ok(
+      Math.abs(sliderToRatio(ratioToSlider(r, 0.1, 10), 0.1, 10) - r) < 1e-9
+    );
   }
 });

@@ -4,7 +4,7 @@
 
 ScaleIt is a daily visual estimation game built for Reddit using Devvit Web. Compare two real-world objects, resize the unknown object until its proportions look right, and discover how close your intuition is to reality. Five rounds. One daily challenge. 500 possible points.
 
-> Status: work in progress for Reddit’s Game of the Day Hackathon 2026. Implemented and unit-tested locally: scoring, daily selection, sessions, leaderboard, streaks, rate limiting, daily-post claim logic, and the game UI. Not yet verified on Reddit: scheduler timing, custom post creation, two-account and mobile playtests. Planned items below (practice mode, archives, weekly boards) are not built. Design: flat pastel UI with bundled Google Sans and Geist Mono (SIL OFL) and Lucide icons.
+> Status: work in progress for Reddit’s Game of the Day Hackathon 2026. Implemented and unit-tested: scoring, daily selection, sessions, leaderboards, streaks, rate limiting, daily-post claim logic, run modes and the game UI. Playtested on a private test subreddit: the daily post, round flow and the home screen. Not yet verified on Reddit: scheduler timing, two-account and mobile playtests. Planned items below (archives, weekly boards) are not built. Design: flat pastel UI with four daily-rotating themes, a light/dark switch, an ordered-dither animated background in the gameplay pastels, bundled Google Sans and Geist Mono (SIL OFL) and Lucide icons.
 
 ## 1. Gameplay
 
@@ -32,9 +32,17 @@ All players in the same installation receive the same five rounds. No timer, liv
 - Automatic daily interactive posts and moderator-only manual creation fallback.
 - Bundled, sourced object catalog and original or licensed silhouettes.
 
+### Modes
+
+- **Daily:** the same five rounds for everyone, one ranked attempt a day.
+- **Practice:** five random rounds, unranked, replayable.
+- **Endless:** continues until a round scores under 50; each player's best run goes on an all-time Endless board.
+
+The home screen offers Play and Leaderboard; the in-game hub lists all modes, the leaderboards and an About page (appearance, credits, creator).
+
 ### Later enhancements
 
-Practice mode (unranked), archives, weekly leaderboards, community object suggestions with moderator approval, optional achievement flair, themed challenges and a banana-for-scale special round. Do not block the MVP on these features.
+Archives, weekly leaderboards, community object suggestions with moderator approval, optional achievement flair, themed challenges and a banana-for-scale special round. Do not block the MVP on these features.
 
 ## 3. Visual design and interaction
 
@@ -208,7 +216,10 @@ All public routes use `/api/`. Obtain identity, installation and post context fr
 | POST | `/api/game/start` | Create or resume ranked session |
 | POST | `/api/game/guess` | Validate and lock one round; return reveal |
 | GET | `/api/game/results` | Completed session and community stats |
-| GET | `/api/leaderboard` | Paginated daily rankings, after completion |
+| GET | `/api/leaderboard?board=daily\|endless` | Paginated rankings (scores only; no answers) |
+| GET | `/api/run/:mode` | Current practice/endless run, if any |
+| POST | `/api/run/:mode/start` | Start a new practice/endless run |
+| POST | `/api/run/:mode/guess` | Lock one round of a run |
 | GET | `/api/profile` | Personal streak and summary |
 | POST | `/internal/scheduler/daily-post` | Scheduled post creation |
 | POST | `/internal/menu/create-daily` | Moderator fallback |

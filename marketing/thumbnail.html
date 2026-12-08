@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+@font-face { font-family: 'Google Sans'; font-weight: 700; src: url('google-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Google Sans'; font-weight: 400; src: url('google-sans-latin-400-normal.woff2') format('woff2'); }
+html, body { margin: 0; width: 1500px; height: 1000px; background: #f8f7f2; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 1500px; height: 1000px; image-rendering: pixelated; }
+.center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; font-family: 'Google Sans', sans-serif; color: #292d32; }
+.word { font-weight: 700; font-size: 220px; letter-spacing: -0.035em; line-height: 1; }
+.tag { font-weight: 400; font-size: 44px; color: #686b70; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+<canvas id="c" width="375" height="250"></canvas>
+<div class="center">
+  <svg width="260" height="260" viewBox="0 0 40 40">
+    <line x1="2" x2="38" y1="35" y2="35" stroke="#686b70" stroke-width="2" stroke-linecap="round" />
+    <rect x="6" y="19" width="11" height="16" rx="3" fill="#b8c9ef" stroke="#7f96cc" stroke-width="1.5" />
+    <rect x="21" y="5" width="13" height="30" rx="3" fill="#f5bea8" stroke="#c98b6f" stroke-width="1.5" />
+  </svg>
+  <div class="word">scaleit.</div>
+  <div class="tag">How big is your world?</div>
+</div>
+<script>
+const pal = ['#b8c9ef', '#f5bea8', '#c0dcc2', '#f4e4a6', '#d5c5ec', '#efc5d2'];
+const B = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const w = c.width, h = c.height, t = 3.2;
+for (let y = 0; y < h; y++) {
+  const edge = Math.pow(Math.abs(2 * y / h - 1), 1.1);
+  const sideX = 0;
+  for (let x = 0; x < w; x++) {
+    const sx = Math.pow(Math.abs(2 * x / w - 1), 1.2);
+    const v = 0.5 + 0.22*Math.sin(x*0.05+t*0.5) + 0.22*Math.sin(y*0.07-t*0.4) + 0.14*Math.sin((x+y)*0.035+t*0.3);
+    const level = v * (0.15 + 0.85 * Math.max(edge, sx));
+    if (level > (B[y&3][x&3] + 0.5)/16 + 0.2) {
+      const cc = 0.5 + 0.25*Math.sin(x*0.022+t*0.2) + 0.25*Math.sin(y*0.026-t*0.16+x*0.01);
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = pal[Math.min(5, Math.max(0, Math.floor(cc*6)))];
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+}
+</script>
+</body>
+</html>

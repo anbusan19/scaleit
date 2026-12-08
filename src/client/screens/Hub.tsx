@@ -14,7 +14,9 @@ export type View =
   | 'leaderboard'
   | 'about'
   | 'settings'
-  | 'friends';
+  | 'friends'
+  | 'rooms'
+  | 'room';
 
 function useCountdown() {
   const [secs, setSecs] = useState(() => secondsUntilNextUtcDay());
@@ -32,6 +34,7 @@ function Tile({
   color,
   onClick,
   featured = false,
+  wide = false,
   glyph,
   children,
 }: {
@@ -40,13 +43,14 @@ function Tile({
   color: string;
   onClick: () => void;
   featured?: boolean;
+  wide?: boolean;
   glyph: Glyph;
   children?: ReactNode;
 }) {
   return (
     <button
       type="button"
-      className={`tile${featured ? ' featured' : ''}`}
+      className={`tile${featured ? ' featured' : ''}${wide ? ' wide' : ''}`}
       style={{ background: color }}
       onClick={onClick}
     >
@@ -61,7 +65,13 @@ function Tile({
   );
 }
 
-export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
+export function Hub({
+  onOpen,
+  invites = 0,
+}: {
+  onOpen: (v: View) => void;
+  invites?: number;
+}) {
   const countdown = useCountdown();
   const [daily, setDaily] = useState<GameState | null>(null);
   const [runs, setRuns] = useState<Partial<Record<RunMode, PlayState | null>>>(
@@ -149,6 +159,18 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
             onClick={() => onOpen('endless')}
           />
         </div>
+        <Tile
+          wide
+          glyph="duo"
+          name="Play together"
+          meta={
+            invites > 0
+              ? `${invites} duel invite${invites === 1 ? '' : 's'}`
+              : 'Rooms and duels'
+          }
+          color="var(--rose)"
+          onClick={() => onOpen('rooms')}
+        />
       </nav>
     </div>
   );

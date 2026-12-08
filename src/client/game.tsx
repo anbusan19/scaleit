@@ -12,6 +12,8 @@ import { LeaderboardScreen } from './screens/Leaderboard';
 import { AboutScreen } from './screens/About';
 import { SettingsScreen } from './screens/Settings';
 import { FriendsScreen } from './screens/Friends';
+import { RoomsScreen } from './screens/Rooms';
+import { RoomScreen } from './screens/Room';
 import { api } from './lib/api';
 import { ditherIntensity } from '../shared/theme';
 
@@ -24,6 +26,8 @@ const VIEWS: View[] = [
   'about',
   'settings',
   'friends',
+  'rooms',
+  'room',
 ];
 
 function startView(): View {
@@ -38,6 +42,8 @@ export const App = () => {
   useUiScale();
   const [view, setView] = useState<View>(startView);
   const [requests, setRequests] = useState(0);
+  const [invites, setInvites] = useState(0);
+  const [roomCode, setRoomCode] = useState('');
   const [board, setBoard] = useState<'daily' | 'endless'>('daily');
 
   useEffect(() => {
@@ -50,6 +56,18 @@ export const App = () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (view !== 'hub') return;
+    let cancelled = false;
+    api
+      .rooms()
+      .then((r) => !cancelled && setInvites(r.invites.length))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [view]);
 
   return (
     <>
@@ -66,7 +84,7 @@ export const App = () => {
             onLeaderboard={() => setView('leaderboard')}
             onHome={view === 'hub' ? undefined : () => setView('hub')}
           />
-          {view === 'hub' ? <Hub onOpen={setView} /> : null}
+          {view === 'hub' ? <Hub onOpen={setView} invites={invites} /> : null}
           {view === 'daily' ? <DailyView /> : null}
           {view === 'practice' ? (
             <RunView mode="practice" onBoard={() => setView('leaderboard')} />
@@ -84,6 +102,18 @@ export const App = () => {
             <LeaderboardScreen key={board} initial={board} />
           ) : null}
           {view === 'about' ? <AboutScreen /> : null}
+          {view === 'rooms' ? (
+            <RoomsScreen
+              onOpenRoom={(code) => {
+                setRoomCode(code);
+                setView('room');
+              }}
+              onFriends={() => setView('friends')}
+            />
+          ) : null}
+          {view === 'room' ? (
+            <RoomScreen key={roomCode} code={roomCode} />
+          ) : null}
           {view === 'friends' ? (
             <FriendsScreen onChange={(f) => setRequests(f.incoming.length)} />
           ) : null}

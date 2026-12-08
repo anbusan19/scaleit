@@ -780,3 +780,11 @@ input[type='range']:disabled {
 .icon-btn {
   position: relative;
 }
+
+.tile.wide {
+  min-height: 104px;
+  flex: 0 0 auto;
+}
+.tile.wide .tile-name {
+  font-size: 22px;
+}

@@ -49,5 +49,8 @@
         "cron": "0 0 * * *"
       }
     }
+  },
+  "dev": {
+    "subreddit": "scaleit_daily_dev2"
   }
 }

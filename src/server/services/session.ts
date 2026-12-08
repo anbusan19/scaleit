@@ -34,7 +34,7 @@ type Snapshot = { version: number; date: string; puzzleIds: string[] };
 
 const PUZZLE_BY_ID = new Map(PUZZLES.map((p) => [p.id, p]));
 
-function puzzleFor(id: string): PuzzleRound {
+export function puzzleFor(id: string): PuzzleRound {
   const p = PUZZLE_BY_ID.get(id);
   if (!p) throw new Error(`Unknown puzzle ${id}`);
   return p;
@@ -59,32 +59,34 @@ export async function getOrCreateSnapshot(
 }
 
 /** Round data safe to send before the guess is locked: no target dimension. */
+export function publicRound(puzzleId: string, index: number): PublicRound {
+  const p = puzzleFor(puzzleId);
+  const ref = getObject(p.referenceId);
+  const tgt = getObject(p.targetId);
+  return {
+    index,
+    reference: {
+      assetId: ref.assetId,
+      name: ref.name,
+      axis: ref.axis,
+      measure: ref.measure,
+      keepCase: ref.keepCase,
+    },
+    referenceDimensionM: ref.dimensionM,
+    target: {
+      assetId: tgt.assetId,
+      name: tgt.name,
+      axis: tgt.axis,
+      measure: tgt.measure,
+      keepCase: tgt.keepCase,
+    },
+    minRatio: p.minRatio,
+    maxRatio: p.maxRatio,
+  };
+}
+
 export function toPublicRounds(snapshot: Snapshot): PublicRound[] {
-  return snapshot.puzzleIds.map((id, index) => {
-    const p = puzzleFor(id);
-    const ref = getObject(p.referenceId);
-    const tgt = getObject(p.targetId);
-    return {
-      index,
-      reference: {
-        assetId: ref.assetId,
-        name: ref.name,
-        axis: ref.axis,
-        measure: ref.measure,
-        keepCase: ref.keepCase,
-      },
-      referenceDimensionM: ref.dimensionM,
-      target: {
-        assetId: tgt.assetId,
-        name: tgt.name,
-        axis: tgt.axis,
-        measure: tgt.measure,
-        keepCase: tgt.keepCase,
-      },
-      minRatio: p.minRatio,
-      maxRatio: p.maxRatio,
-    };
-  });
+  return snapshot.puzzleIds.map((id, index) => publicRound(id, index));
 }
 
 async function loadReveals(
@@ -119,7 +121,7 @@ export async function getGameState(
   };
 }
 
-function buildReveal(
+export function buildReveal(
   round: PuzzleRound,
   roundIndex: number,
   guess: number

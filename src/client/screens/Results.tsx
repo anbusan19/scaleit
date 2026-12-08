@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { showToast } from '@devvit/web/client';
+import { Check, Copy, Minus, X } from 'lucide-react';
 import type { LeaderboardResponse, ResultsResponse } from '../../shared/types';
 import { api } from '../lib/api';
-import { scoreEmoji, scoreLabel, shareText } from '../lib/format';
+import { RESULT_LABEL, resultState, shareText } from '../lib/format';
+
+const ICON = { excellent: Check, close: Minus, off: X } as const;
 
 export function ResultsScreen({ results }: { results: ResultsResponse }) {
   const { state, stats, rank, streak } = results;
@@ -23,7 +26,7 @@ export function ResultsScreen({ results }: { results: ResultsResponse }) {
       );
       showToast('Result copied. Paste it in the comments!');
     } catch {
-      showToast('Could not copy. Select the text above instead.');
+      showToast('Could not copy your result.');
     }
   };
 
@@ -31,45 +34,67 @@ export function ResultsScreen({ results }: { results: ResultsResponse }) {
   const myBucket = Math.min(10, Math.floor(state.totalScore / 50));
 
   return (
-    <div className="flex flex-col gap-3 fade-in overflow-y-auto">
-      <div className="card p-4 text-center">
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          ScaleIt #{String(state.number).padStart(3, '0')}
+    <div className="flex flex-col gap-5 fade-in">
+      <section className="text-center">
+        <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
+          DAILY NO. {String(state.number).padStart(3, '0')}
         </p>
-        <p className="text-4xl font-extrabold tabular-nums">
+        <p className="mono" style={{ fontWeight: 600, fontSize: 36 }}>
           {state.totalScore}/500
         </p>
-        <p
-          className="text-2xl my-1"
-          aria-label={scores.map((s) => `${scoreLabel(s)} ${s}`).join(', ')}
+        <ul
+          className="flex justify-center gap-2 my-3"
+          aria-label="Round results"
         >
-          {scores.map(scoreEmoji).join(' ')}
-        </p>
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          {rank ? `Rank #${rank} of ${stats.playerCount}` : null}
+          {scores.map((s, i) => {
+            const st = resultState(s);
+            const Icon = ICON[st];
+            return (
+              <li
+                key={i}
+                className={`state-${st} flex flex-col items-center justify-center`}
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 'var(--radius-md)',
+                }}
+              >
+                <Icon size={14} aria-hidden="true" />
+                <span className="mono" style={{ fontSize: 12 }}>
+                  {s}
+                </span>
+                <span className="sr-only">{RESULT_LABEL[st]}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mono text-sm" style={{ fontWeight: 500 }}>
+          {rank ? `Rank ${rank} of ${stats.playerCount}` : ''}
           {stats.percentile !== null
-            ? ` · better than ${stats.percentile}% of players`
-            : null}
+            ? ` · top ${Math.max(1, 100 - stats.percentile)}%`
+            : ''}
         </p>
-        <p className="text-sm mt-1">
-          Streak: {streak.current} day{streak.current === 1 ? '' : 's'} (best{' '}
-          {streak.best})
+        <p className="mono text-sm" style={{ fontWeight: 500 }}>
+          Streak {streak.current} · best {streak.best}
         </p>
-        <button className="btn mt-3" onClick={() => void copy()}>
+        <button className="btn mt-4 w-full" onClick={() => void copy()}>
+          <Copy size={16} aria-hidden="true" />
           Copy spoiler-free result
         </button>
-        <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>
-          Come back tomorrow for a new challenge.
+        <p className="text-sm mt-2" style={{ color: 'var(--muted)' }}>
+          New challenge tomorrow.
         </p>
-      </div>
+      </section>
 
-      <div className="card p-4">
-        <h2 className="font-bold mb-2">Community</h2>
+      <section className="surface p-4">
+        <h2 className="font-semibold mb-2" style={{ fontSize: 18 }}>
+          Community
+        </h2>
         {stats.playerCount > 0 ? (
           <>
-            <p className="text-sm mb-2">
+            <p className="mono text-sm mb-2" style={{ fontWeight: 500 }}>
               {stats.playerCount} player{stats.playerCount === 1 ? '' : 's'} ·
-              average {stats.average}
+              avg {stats.average}
             </p>
             <div
               className="flex items-end gap-1 h-20"
@@ -79,47 +104,57 @@ export function ResultsScreen({ results }: { results: ResultsResponse }) {
               {stats.distribution.map((n, i) => (
                 <div
                   key={i}
-                  className="flex-1 rounded-t"
+                  className="flex-1"
                   style={{
-                    height: `${Math.max(4, (n / maxBucket) * 100)}%`,
+                    height: `${Math.max(5, (n / maxBucket) * 100)}%`,
                     background:
-                      i === myBucket ? 'var(--accent)' : 'var(--line)',
+                      i === myBucket ? 'var(--adjustable)' : 'var(--border)',
+                    border:
+                      i === myBucket
+                        ? '1px solid var(--adjustable-stroke)'
+                        : 'none',
+                    borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
                   }}
                   title={`${i * 50}+: ${n}`}
                 />
               ))}
             </div>
-            <p className="text-xs mt-1" style={{ color: 'var(--muted)' }}>
-              0 → 500 (your bucket highlighted)
+            <p className="mono text-xs mt-1" style={{ color: 'var(--muted)' }}>
+              0 → 500 · your bucket highlighted
             </p>
           </>
         ) : (
-          <p className="text-sm">No other scores yet. You are first!</p>
+          <p className="text-sm">No other scores yet. You are first.</p>
         )}
-      </div>
+      </section>
 
-      <div className="card p-4">
-        <h2 className="font-bold mb-2">Leaderboard</h2>
+      <section className="surface p-4">
+        <h2 className="font-semibold mb-2" style={{ fontSize: 18 }}>
+          Leaderboard
+        </h2>
         {lb && lb.entries.length > 0 ? (
-          <ol className="text-sm flex flex-col gap-1">
+          <ol
+            className="mono text-sm flex flex-col gap-1"
+            style={{ fontWeight: 500 }}
+          >
             {lb.entries.map((e, i) => (
               <li
                 key={i}
                 className="flex justify-between"
-                style={{ fontWeight: e.isMe ? 700 : 400 }}
+                style={{ fontWeight: e.isMe ? 600 : 400 }}
               >
                 <span>
                   {e.rank}. {e.username}
                   {e.isMe ? ' (you)' : ''}
                 </span>
-                <span className="tabular-nums">{e.score}</span>
+                <span>{e.score}</span>
               </li>
             ))}
           </ol>
         ) : (
           <p className="text-sm">No entries yet.</p>
         )}
-      </div>
+      </section>
     </div>
   );
 }

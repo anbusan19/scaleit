@@ -1,3 +1,4 @@
+import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { SLIDER_MAX, ratioToSlider } from '../../shared/ratio';
 
 type Props = {
@@ -31,7 +32,7 @@ export function RatioSlider({
         disabled={disabled}
         onClick={() => onChange(clamp(value - FINE))}
       >
-        −
+        <Minus size={18} aria-hidden="true" />
       </button>
       <input
         type="range"
@@ -51,16 +52,16 @@ export function RatioSlider({
         disabled={disabled}
         onClick={() => onChange(clamp(value + FINE))}
       >
-        +
+        <Plus size={18} aria-hidden="true" />
       </button>
       <button
         type="button"
-        className="btn secondary text-sm"
+        className="btn secondary"
         aria-label="Reset to the same size as the reference"
         disabled={disabled}
         onClick={() => onChange(oneAt)}
       >
-        Reset
+        <RotateCcw size={16} aria-hidden="true" />
       </button>
     </div>
   );

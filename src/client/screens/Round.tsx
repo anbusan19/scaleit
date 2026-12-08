@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { navigateTo } from '@devvit/web/client';
+import { ArrowRight, Check, Minus, X } from 'lucide-react';
 import type { PublicRound, RoundReveal } from '../../shared/types';
 import { SLIDER_MAX, sliderToRatio } from '../../shared/ratio';
 import { ScaleCanvas } from '../components/ScaleCanvas';
 import { RatioSlider } from '../components/RatioSlider';
 import {
+  RESULT_LABEL,
   fmtMeters,
   fmtPercentError,
   fmtRatio,
-  scoreLabel,
+  inline,
+  resultState,
 } from '../lib/format';
 
 type Props = {
@@ -20,6 +23,8 @@ type Props = {
   onLock: (ratio: number) => void;
   onNext: () => void;
 };
+
+const ICON = { excellent: Check, close: Minus, off: X } as const;
 
 export function RoundScreen({
   round,
@@ -34,68 +39,37 @@ export function RoundScreen({
   const ratio = reveal
     ? reveal.guess
     : sliderToRatio(slider, round.minRatio, round.maxRatio);
-  const axisWord = round.reference.axis === 'height' ? 'height' : 'width';
 
   return (
     <div className="flex flex-col gap-3 flex-1 min-h-0 fade-in">
-      <p className="text-sm" style={{ color: 'var(--muted)' }}>
-        <span style={{ color: 'var(--ref)' }} className="font-semibold">
-          {round.reference.name}
-        </span>{' '}
-        ({axisWord}: {fmtMeters(round.referenceDimensionM)}) vs{' '}
-        <span style={{ color: 'var(--target)' }} className="font-semibold">
-          {round.target.name}
-        </span>
-        .{' '}
-        {reveal
-          ? ''
-          : 'Resize the orange shape until the proportions look right.'}
-      </p>
-      <div className="card flex-1 min-h-[220px] p-2">
+      <div className="text-center">
+        <h2 className="text-2xl font-semibold" style={{ fontWeight: 600 }}>
+          Size up the {inline(round.target)}.
+        </h2>
+        <p className="text-sm" style={{ color: 'var(--muted)' }}>
+          Adjust its {round.target.measure} relative to the{' '}
+          {inline(round.reference)}.
+        </p>
+      </div>
+
+      <div className="surface flex-1 min-h-[280px]">
         <ScaleCanvas
           round={round}
           ratio={ratio}
           actualRatio={reveal?.actualRatio}
+          actualDimensionM={reveal?.actualDimensionM}
         />
       </div>
 
       {reveal ? (
-        <div className="card p-4 flex flex-col gap-2 fade-in" role="status">
-          <div className="flex items-baseline justify-between">
-            <span className="text-lg font-bold">
-              {reveal.score}/100{' '}
-              <span className="text-sm font-normal">
-                ({scoreLabel(reveal.score)})
-              </span>
-            </span>
-            <span className="text-sm font-semibold">
-              {fmtPercentError(reveal.percentError)}
-            </span>
-          </div>
-          <p className="text-sm">
-            Actual: {round.target.name} is {fmtRatio(reveal.actualRatio)}× the{' '}
-            {axisWord === 'height' ? 'size' : 'size'} of the reference (
-            {fmtMeters(reveal.actualDimensionM)}). Your guess:{' '}
-            {fmtRatio(reveal.guess)}×. Dashed = your guess, solid = actual.
-          </p>
-          <p className="text-sm">{reveal.fact}</p>
-          <a
-            className="text-xs underline"
-            style={{ color: 'var(--muted)' }}
-            href={reveal.sourceUrl}
-            onClick={(e) => {
-              e.preventDefault();
-              navigateTo(reveal.sourceUrl);
-            }}
-          >
-            Source
-          </a>
-          <button className="btn mt-1" onClick={onNext}>
-            {isLast ? 'See results' : 'Next round'}
-          </button>
-        </div>
+        <RevealPanel
+          round={round}
+          reveal={reveal}
+          isLast={isLast}
+          onNext={onNext}
+        />
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <RatioSlider
             value={slider}
             minRatio={round.minRatio}
@@ -105,19 +79,83 @@ export function RoundScreen({
             targetName={round.target.name}
           />
           {error ? (
-            <p role="alert" className="text-sm" style={{ color: 'var(--bad)' }}>
+            <p
+              role="alert"
+              className="text-sm"
+              style={{ color: 'var(--foreground)' }}
+            >
               {error}
             </p>
           ) : null}
           <button
-            className="btn"
+            className="btn w-full"
             disabled={submitting}
             onClick={() => onLock(ratio)}
           >
-            {submitting ? 'Locking in…' : 'Lock in estimate'}
+            {submitting ? 'Locking in…' : 'Lock in answer'}
+            {submitting ? null : <ArrowRight size={16} aria-hidden="true" />}
           </button>
+          <p className="text-center text-sm" style={{ color: 'var(--muted)' }}>
+            Trust your eyes, not your calculator.
+          </p>
         </div>
       )}
+    </div>
+  );
+}
+
+function RevealPanel({
+  round,
+  reveal,
+  isLast,
+  onNext,
+}: {
+  round: PublicRound;
+  reveal: RoundReveal;
+  isLast: boolean;
+  onNext: () => void;
+}) {
+  const state = resultState(reveal.score);
+  const Icon = ICON[state];
+  return (
+    <div className="flex flex-col gap-3 fade-in" role="status">
+      <div
+        className={`state-${state} flex items-center justify-between px-4 py-3`}
+        style={{ borderRadius: 'var(--radius-md)' }}
+      >
+        <span className="flex items-center gap-2 font-semibold">
+          <Icon size={18} aria-hidden="true" />
+          {RESULT_LABEL[state]}
+        </span>
+        <span className="mono" style={{ fontWeight: 500, fontSize: 14 }}>
+          {reveal.score}/100 · {fmtPercentError(reveal.percentError)}
+        </span>
+      </div>
+      <p className="text-sm">
+        <span className="mono" style={{ fontWeight: 500 }}>
+          {round.target.name}: {fmtMeters(reveal.actualDimensionM)} (
+          {fmtRatio(reveal.actualRatio)}× reference)
+        </span>
+        . {reveal.fact}{' '}
+        <a
+          className="underline"
+          style={{ color: 'var(--muted)' }}
+          href={reveal.sourceUrl}
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo(reveal.sourceUrl);
+          }}
+        >
+          Source
+        </a>
+      </p>
+      <p className="text-xs" style={{ color: 'var(--muted)' }}>
+        Dashed outline: your guess. Filled: actual size.
+      </p>
+      <button className="btn w-full" onClick={onNext}>
+        {isLast ? 'See results' : 'Next round'}
+        <ArrowRight size={16} aria-hidden="true" />
+      </button>
     </div>
   );
 }

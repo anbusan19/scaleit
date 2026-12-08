@@ -2,6 +2,7 @@ import './index.css';
 
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { HelpCircle } from 'lucide-react';
 import type { GameState, ResultsResponse, RoundReveal } from '../shared/types';
 import { api } from './lib/api';
 import { Progress } from './components/Progress';
@@ -17,6 +18,7 @@ export const App = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [attempt, setAttempt] = useState(0);
+  const [help, setHelp] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +54,17 @@ export const App = () => {
 
   if (results && !pending) {
     return (
-      <main className="p-3 max-w-xl mx-auto">
+      <main className="p-3 max-w-md mx-auto flex flex-col gap-4">
+        <h1
+          className="font-bold border-b pb-2"
+          style={{
+            fontSize: 22,
+            letterSpacing: '-0.02em',
+            borderColor: 'var(--border)',
+          }}
+        >
+          scaleit.
+        </h1>
         <ResultsScreen results={results} />
       </main>
     );
@@ -62,7 +74,6 @@ export const App = () => {
   const roundIndex = pending ? pending.roundIndex : played;
   const round = game.rounds[roundIndex];
   if (!round) return <p className="p-6 text-center">Something went wrong.</p>;
-  const runningScore = game.reveals.reduce((s, r) => s + r.score, 0);
 
   const lock = async (ratio: number) => {
     setSubmitting(true);
@@ -98,22 +109,48 @@ export const App = () => {
   };
 
   return (
-    <main className="p-3 max-w-xl mx-auto flex flex-col gap-3 h-screen">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-lg font-extrabold">
-          ScaleIt{' '}
-          <span
-            className="font-normal text-sm"
-            style={{ color: 'var(--muted)' }}
+    <main className="p-3 max-w-md mx-auto flex flex-col gap-4 h-screen">
+      <header className="flex flex-col gap-3">
+        <div
+          className="flex items-center justify-between border-b pb-1"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <h1
+            className="font-bold"
+            style={{ fontSize: 22, letterSpacing: '-0.02em' }}
           >
-            #{String(game.number).padStart(3, '0')} · round {roundIndex + 1} of
-            5
+            scaleit.
+          </h1>
+          <div className="flex">
+            <button
+              className="icon-btn"
+              aria-label="How to play"
+              aria-expanded={help}
+              onClick={() => setHelp((h) => !h)}
+            >
+              <HelpCircle size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        {help ? (
+          <p className="text-sm surface p-3 fade-in">
+            Resize the peach object until its size looks right next to the blue
+            one. Five rounds a day, 100 points each. The closer your guess, the
+            higher the score.
+          </p>
+        ) : null}
+        <div
+          className="mono flex justify-between text-xs"
+          style={{ fontWeight: 400 }}
+        >
+          <span style={{ color: 'var(--muted)' }}>
+            DAILY NO. {String(game.number).padStart(3, '0')}
           </span>
-        </h1>
-        <Progress
-          current={pending ? roundIndex + 1 : roundIndex}
-          score={runningScore}
-        />
+          <span style={{ fontWeight: 600 }}>
+            ROUND {String(roundIndex + 1).padStart(2, '0')} / 05
+          </span>
+        </div>
+        <Progress current={roundIndex} />
       </header>
       <RoundScreen
         key={roundIndex}

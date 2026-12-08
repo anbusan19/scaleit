@@ -1,6 +1,8 @@
 import type {
   ApiError,
   BoardId,
+  FriendAction,
+  FriendsState,
   GameState,
   GuessResponse,
   LeaderboardResponse,
@@ -42,10 +44,18 @@ export const api = {
     request<{ lastDate: string | null; current: number; best: number }>(
       '/api/profile'
     ),
-  leaderboard: (board: BoardId = 'daily', offset = 0, limit = 10) =>
+  leaderboard: (
+    board: BoardId = 'daily',
+    offset = 0,
+    limit = 10,
+    scope: 'all' | 'friends' = 'all'
+  ) =>
     request<LeaderboardResponse>(
-      `/api/leaderboard?board=${board}&offset=${offset}&limit=${limit}`
+      `/api/leaderboard?board=${board}&offset=${offset}&limit=${limit}&scope=${scope}`
     ),
+  friends: () => request<FriendsState>('/api/friends'),
+  friendAction: (action: FriendAction, username: string) =>
+    request<FriendsState>(`/api/friends/${action}`, post({ username })),
   run: (mode: RunMode) =>
     request<{ run: PlayState | null }>(`/api/run/${mode}`),
   startRun: (mode: RunMode) =>

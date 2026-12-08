@@ -1,22 +1,13 @@
 import { PUZZLES, type PuzzleRound } from '../catalog/puzzles.ts';
-import { ROUND_COUNT, isChallengeId } from '../../shared/validation.ts';
+import { ROUND_COUNT } from '../../shared/validation.ts';
 
 export const SELECTION_VERSION = 1;
 /** Challenge #1 date (UTC). */
-export const LAUNCH_DATE = '2026-12-08';
-
-const DAY_MS = 86_400_000;
+export { LAUNCH_DATE, dayIndex } from '../../shared/theme.ts';
+import { dayIndex } from '../../shared/theme.ts';
 
 export function utcDate(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
-}
-
-export function dayIndex(date: string): number {
-  if (!isChallengeId(date)) throw new Error('Invalid challenge date');
-  return Math.round(
-    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${LAUNCH_DATE}T00:00:00Z`)) /
-      DAY_MS
-  );
 }
 
 export function challengeNumber(date: string): number {

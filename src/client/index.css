@@ -588,3 +588,32 @@ input[type='range']:disabled {
   outline: 2px solid var(--foreground);
   outline-offset: -2px;
 }
+
+/* Round icon-only action buttons (home screen) */
+.round-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 2px solid var(--button);
+  background: var(--button);
+  color: var(--button-fg);
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+.round-btn.secondary {
+  background: var(--surface);
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+.round-btn:hover {
+  transform: scale(1.06);
+}
+.round-btn:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}

@@ -1,12 +1,11 @@
 import './index.css';
 
 import { requestExpandedMode } from '@devvit/web/client';
-import { ArrowRight, Trophy } from 'lucide-react';
+import { Play, Trophy } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useTheme, useUiScale } from './lib/theme';
 import { DitherBackground } from './components/DitherBackground';
-import { LogoMark } from './components/Logo';
 import { ThemeToggle } from './components/ThemeToggle';
 
 export const Splash = () => {
@@ -14,46 +13,35 @@ export const Splash = () => {
   useUiScale();
   return (
     <>
-      <DitherBackground theme={theme} mode={mode} />
+      <DitherBackground theme={theme} mode={mode} intensity={2.4} />
       <div className="above" style={{ position: 'fixed', top: 8, right: 8 }}>
         <ThemeToggle mode={mode} onToggle={toggleMode} />
       </div>
-      <main className="above app flex flex-col items-center justify-center gap-5 px-6 text-center max-w-sm mx-auto">
-        <div className="flex flex-col items-center gap-2">
-          <LogoMark size={64} />
-          <p
-            style={{ fontWeight: 700, fontSize: 30, letterSpacing: '-0.02em' }}
-          >
-            scaleit.
-          </p>
-        </div>
-        <p
+      <main className="above app flex flex-col items-center justify-center gap-8 px-6 text-center max-w-sm mx-auto">
+        <h1
           style={{
-            fontWeight: 400,
-            fontSize: 18,
-            lineHeight: 1.35,
-            color: 'var(--muted)',
+            fontWeight: 700,
+            fontSize: 44,
+            letterSpacing: '-0.03em',
+            lineHeight: 1,
           }}
         >
-          Scale it up.
-          <br />
-          How big is your world?
-        </p>
-        <div className="flex flex-col gap-2 w-full">
+          scaleit.
+        </h1>
+        <div className="flex items-center gap-5">
           <button
-            className="btn w-full"
+            className="round-btn"
+            aria-label="Play"
             onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
           >
-            Play
-            <ArrowRight size={16} aria-hidden="true" />
+            <Play size={28} fill="currentColor" aria-hidden="true" />
           </button>
           <button
-            className="btn secondary w-full"
-            style={{ padding: '0 20px' }}
+            className="round-btn secondary"
+            aria-label="Leaderboard"
             onClick={(e) => requestExpandedMode(e.nativeEvent, 'leaderboard')}
           >
-            <Trophy size={16} aria-hidden="true" />
-            Leaderboard
+            <Trophy size={26} aria-hidden="true" />
           </button>
         </div>
       </main>

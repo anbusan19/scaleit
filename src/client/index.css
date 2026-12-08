@@ -671,8 +671,31 @@ input[type='range']:disabled {
   cursor: pointer;
   transition: transform var(--transition-fast);
 }
+.tile {
+  overflow: hidden;
+}
 .tile.featured {
-  min-height: 210px;
+  min-height: 200px;
+  flex: 3 1 auto;
+}
+.tile-row {
+  flex: 2 1 auto;
+  min-height: 150px;
+}
+.tile-glyph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.tile > *:not(.tile-glyph) {
+  position: relative;
+}
+.tile > .tile-go {
+  position: absolute;
 }
 .tile:hover {
   transform: translateY(-2px);

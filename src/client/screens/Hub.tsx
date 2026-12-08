@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { GameState, PlayState, RunMode } from '../../shared/types';
 import { dayIndex, secondsUntilNextUtcDay } from '../../shared/theme';
 import { api } from '../lib/api';
+import { DitherGlyph, type Glyph } from '../components/DitherGlyph';
 import { todayUtc } from '../lib/theme';
 
 export type View =
@@ -31,6 +32,7 @@ function Tile({
   color,
   onClick,
   featured = false,
+  glyph,
   children,
 }: {
   name: string;
@@ -38,6 +40,7 @@ function Tile({
   color: string;
   onClick: () => void;
   featured?: boolean;
+  glyph: Glyph;
   children?: ReactNode;
 }) {
   return (
@@ -47,6 +50,7 @@ function Tile({
       style={{ background: color }}
       onClick={onClick}
     >
+      <DitherGlyph glyph={glyph} />
       <span className="mono tile-meta">{meta}</span>
       <span className="tile-name">{name}</span>
       {children}
@@ -95,10 +99,11 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
   const done = daily?.reveals.length ?? 0;
 
   return (
-    <div className="flex flex-col gap-4 fade-in pt-2">
-      <nav aria-label="Game modes" className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4 fade-in pt-2 flex-1">
+      <nav aria-label="Game modes" className="flex flex-col gap-3 flex-1">
         <Tile
           featured
+          glyph="sun"
           name="Daily"
           meta={dailyMeta}
           color="var(--butter)"
@@ -128,14 +133,16 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
             NEXT IN {countdown}
           </span>
         </Tile>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 tile-row">
           <Tile
+            glyph="target"
             name="Practice"
             meta={runMeta('practice', 'Unranked')}
             color="var(--sage)"
             onClick={() => onOpen('practice')}
           />
           <Tile
+            glyph="infinity"
             name="Endless"
             meta={runMeta('endless', 'Until under 50')}
             color="var(--lavender)"

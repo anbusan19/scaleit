@@ -1,7 +1,7 @@
 import './index.css';
 
 import { requestExpandedMode } from '@devvit/web/client';
-import { Play, Trophy } from 'lucide-react';
+import { Play, Trophy, Users } from 'lucide-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useTheme, useUiScale } from './lib/theme';
@@ -46,6 +46,13 @@ export const Splash = () => {
             onClick={(e) => requestExpandedMode(e.nativeEvent, 'leaderboard')}
           >
             <Trophy size={26} aria-hidden="true" />
+          </button>
+          <button
+            className="round-btn secondary"
+            aria-label="Rooms"
+            onClick={(e) => requestExpandedMode(e.nativeEvent, 'rooms')}
+          >
+            <Users size={26} aria-hidden="true" />
           </button>
         </div>
       </main>

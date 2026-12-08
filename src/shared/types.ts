@@ -56,3 +56,26 @@ export type GameState = {
 };
 
 export type ApiError = { status: 'error'; message: string };
+
+export type CommunityStats = {
+  playerCount: number;
+  average: number | null;
+  /** Counts per 50-point bucket: 0-49, 50-99, ..., 450-500. */
+  distribution: number[];
+  percentile: number | null;
+};
+
+export type ResultsResponse = {
+  state: GameState;
+  stats: CommunityStats;
+  rank: number | null;
+  streak: { current: number; best: number };
+};
+
+export type LeaderboardEntry = { rank: number; username: string; score: number; isMe: boolean };
+
+export type LeaderboardResponse = {
+  entries: LeaderboardEntry[];
+  total: number;
+  offset: number;
+};

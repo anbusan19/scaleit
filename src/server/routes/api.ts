@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
-import { context, reddit } from '@devvit/web/server';
+import { context, realtime, reddit } from '@devvit/web/server';
 import { devvitStore } from '../services/devvitStore.ts';
 import { utcDate } from '../services/daily.ts';
 import {
@@ -22,6 +22,7 @@ import {
   submitRunGuess,
 } from '../services/runs.ts';
 import { keys } from '../services/store.ts';
+import { getLive, setReady, submitLiveGuess } from '../services/live.ts';
 import {
   createRoom,
   declineDuel,
@@ -62,6 +63,18 @@ async function identify(): Promise<Identity | null> {
   if (!userId) return null;
   const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
   return { userId, username };
+}
+
+/** Tells the other player's screen to refresh; the message carries no game data. */
+async function nudge(code: string) {
+  try {
+    await realtime.send(`duel_${code}`, { t: Date.now() });
+  } catch (e) {
+    console.error(
+      'realtime send failed',
+      e instanceof Error ? e.message : 'unknown'
+    );
+  }
 }
 
 function fail(
@@ -248,7 +261,44 @@ api.post('/rooms/:code/join', async (c) => {
   try {
     const who = await identify();
     if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
-    return c.json(await joinRoom(store, who, c.req.param('code')));
+    const view = await joinRoom(store, who, c.req.param('code'));
+    if (view.live) await nudge(view.code);
+    return c.json(view);
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.get('/rooms/:code/live', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    return c.json(await getLive(store, who, c.req.param('code')));
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/rooms/:code/ready', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const state = await setReady(store, who, c.req.param('code'));
+    await nudge(state.code);
+    return c.json(state);
+  } catch (e) {
+    return handleError(c, e);
+  }
+});
+
+api.post('/rooms/:code/live-guess', async (c) => {
+  try {
+    const who = await identify();
+    if (!who) return fail(c, 401, 'Sign in to Reddit to play.');
+    const body: unknown = await c.req.json().catch(() => null);
+    const state = await submitLiveGuess(store, who, c.req.param('code'), body);
+    await nudge(state.code);
+    return c.json(state);
   } catch (e) {
     return handleError(c, e);
   }

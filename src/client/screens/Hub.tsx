@@ -1,12 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import {
-  ArrowRight,
-  Info,
-  Infinity as InfinityIcon,
-  Shuffle,
-  Sun,
-  Trophy,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Info, Trophy } from 'lucide-react';
 import type { GameState, PlayState, RunMode } from '../../shared/types';
 import { dayIndex, secondsUntilNextUtcDay } from '../../shared/theme';
 import { api } from '../lib/api';
@@ -25,31 +18,22 @@ function useCountdown() {
   return `${p(Math.floor(secs / 3600))}:${p(Math.floor((secs % 3600) / 60))}:${p(secs % 60)}`;
 }
 
-function Row({
-  icon,
-  title,
-  sub,
+function Mode({
+  name,
+  meta,
   onClick,
 }: {
-  icon: ReactNode;
-  title: string;
-  sub: string;
+  name: string;
+  meta: string;
   onClick: () => void;
 }) {
   return (
-    <button type="button" className="row" onClick={onClick}>
-      <span className="row-icon" aria-hidden="true">
-        {icon}
-      </span>
+    <button type="button" className="mode-row" onClick={onClick}>
       <span className="flex-1 text-left">
-        <span className="block" style={{ fontWeight: 600, fontSize: 17 }}>
-          {title}
-        </span>
-        <span className="block text-sm" style={{ color: 'var(--muted)' }}>
-          {sub}
-        </span>
+        <span className="mode-name">{name}</span>
+        <span className="mono mode-meta">{meta}</span>
       </span>
-      <ArrowRight size={18} aria-hidden="true" />
+      <ArrowRight size={20} className="mode-arrow" aria-hidden="true" />
     </button>
   );
 }
@@ -79,62 +63,43 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
     };
   }, []);
 
-  const dailySub = daily?.complete
-    ? `Done · ${daily.totalScore}/500 · next in ${countdown}`
+  const dailyMeta = daily?.complete
+    ? `Done · ${daily.totalScore}/500`
     : daily && daily.reveals.length > 0
       ? `Round ${daily.reveals.length + 1} of 5 · ${daily.totalScore} pts`
-      : `5 rounds · ranked · resets in ${countdown}`;
-  const runSub = (m: RunMode, fresh: string) => {
+      : `No. ${number} · ranked`;
+  const runMeta = (m: RunMode, fresh: string) => {
     const r = runs[m];
-    if (r && !r.complete)
-      return `Resume · round ${r.reveals.length + 1} · ${r.totalScore} pts`;
-    return fresh;
+    return r && !r.complete ? `Resume · round ${r.reveals.length + 1}` : fresh;
   };
 
   return (
-    <div className="flex flex-col gap-4 fade-in">
-      <div>
-        <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
-          DAILY NO. {number}
-        </p>
-        <h2 style={{ fontWeight: 600, fontSize: 24 }}>Choose a mode</h2>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Row
-          icon={<Sun size={20} />}
-          title="Daily challenge"
-          sub={dailySub}
-          onClick={() => onOpen('daily')}
-        />
-        <Row
-          icon={<Shuffle size={20} />}
-          title="Practice"
-          sub={runSub(
-            'practice',
-            'Random rounds · unranked · play as much as you like'
-          )}
+    <div className="flex flex-col gap-8 fade-in pt-4">
+      <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
+        NEXT DAILY IN {countdown}
+      </p>
+      <nav aria-label="Game modes" className="flex flex-col">
+        <Mode name="Daily" meta={dailyMeta} onClick={() => onOpen('daily')} />
+        <Mode
+          name="Practice"
+          meta={runMeta('practice', 'Random · unranked')}
           onClick={() => onOpen('practice')}
         />
-        <Row
-          icon={<InfinityIcon size={20} />}
-          title="Endless"
-          sub={runSub('endless', 'Keep going until a round scores under 50')}
+        <Mode
+          name="Endless"
+          meta={runMeta('endless', 'Until a round scores under 50')}
           onClick={() => onOpen('endless')}
         />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Row
-          icon={<Trophy size={20} />}
-          title="Leaderboard"
-          sub="Daily and Endless rankings"
-          onClick={() => onOpen('leaderboard')}
-        />
-        <Row
-          icon={<Info size={20} />}
-          title="About"
-          sub="Appearance, credits and creator"
-          onClick={() => onOpen('about')}
-        />
+      </nav>
+      <div className="flex gap-4">
+        <button className="link-btn" onClick={() => onOpen('leaderboard')}>
+          <Trophy size={16} aria-hidden="true" />
+          Leaderboard
+        </button>
+        <button className="link-btn" onClick={() => onOpen('about')}>
+          <Info size={16} aria-hidden="true" />
+          About
+        </button>
       </div>
     </div>
   );

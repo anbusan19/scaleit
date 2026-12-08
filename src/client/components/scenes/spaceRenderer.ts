@@ -4,20 +4,22 @@ import {
   hex,
   mix,
   put,
-  ramp,
   type RGB,
   type Renderer,
 } from './dither';
 import { rng } from './rng';
+import {
+  darkPlanet,
+  gargantua,
+  gasGiant,
+  pulsar,
+  ringedPlanet,
+  rustPlanet,
+} from './celestial';
 
 const BG = hex('#070914');
 const HAZE = hex('#10173a');
 const STAR_LEVELS = [hex('#454b7a'), hex('#9aa0c8'), hex('#f3f1ea')];
-const DISK = ['#fff4cf', '#f4e4a6', '#f5bea8', '#efc5d2'].map(hex);
-const BLACK = hex('#000000');
-const LENS_TOP = hex('#f5bea8');
-const LENS_LOW = hex('#efc5d2');
-const PHOTON = hex('#f4e4a6');
 const OCEAN: [RGB, RGB] = [hex('#1d3a74'), hex('#3e6fb5')];
 const LAND: [RGB, RGB] = [hex('#2c6641'), hex('#5fa06b')];
 const AIR = hex('#8db8f0');
@@ -53,50 +55,6 @@ type Star = {
 /** Night: stars, a black hole, Earth with its moon and a passing shuttle. */
 export function createSpaceRenderer(): Renderer {
   let stars: Star[] = [];
-
-  function blackHole(
-    d: Uint8ClampedArray,
-    w: number,
-    h: number,
-    t: number,
-    cx: number,
-    cy: number,
-    R: number
-  ) {
-    const th = (-14 * Math.PI) / 180;
-    const cs = Math.cos(th);
-    const sn = Math.sin(th);
-    const a = 2.9 * R;
-    const b = 0.62 * R;
-    const s0 = (1.1 * R) / a;
-    for (let y = Math.floor(cy - 2.2 * R); y <= cy + 2.2 * R; y++) {
-      for (let x = Math.floor(cx - 3.4 * R); x <= cx + 3.4 * R; x++) {
-        const dx = x - cx;
-        const dy = y - cy;
-        const qx = dx * cs + dy * sn;
-        const qy = -dx * sn + dy * cs;
-        const e = (qx / a) ** 2 + (qy / b) ** 2;
-        const r = Math.hypot(dx, dy);
-        const inHole = r < R;
-        const inDisk = e <= 1 && e >= s0 * s0;
-        if (inDisk && (qy > 0 || !inHole)) {
-          const ang = Math.atan2(qy / b, qx / a);
-          const flow = 0.5 + 0.5 * Math.sin(ang * 3 - t * 1.6);
-          const tone = (Math.sqrt(e) - s0) / (1 - s0) + (flow - 0.5) * 0.4;
-          put(d, w, h, x, y, ramp(DISK, tone, x, y));
-        } else if (inHole) {
-          put(d, w, h, x, y, BLACK);
-        } else if (r < R + 1.5) {
-          put(d, w, h, x, y, PHOTON);
-        } else if (r > 1.2 * R && r < 1.34 * R) {
-          const upper = dy < 0;
-          const level = upper ? 0.95 : 0.45;
-          if (level > ((x * 7 + y * 13) & 3) / 4 + 0.12)
-            put(d, w, h, x, y, upper ? LENS_TOP : LENS_LOW);
-        }
-      }
-    }
-  }
 
   function earth(
     d: Uint8ClampedArray,
@@ -195,9 +153,23 @@ export function createSpaceRenderer(): Renderer {
       }
 
       const m = Math.min(w, h);
-      // Emerges from the top-left corner: only part of it is on screen.
-      const Rb = Math.max(10, m * 0.17);
-      blackHole(d, w, h, t, Rb * 0.3, Rb * 0.28, Rb);
+      // A large black hole bleeding in from the left edge.
+      const Rb = Math.max(14, m * 0.17);
+      gargantua(d, w, h, t, w * 0.09, h * 0.22, Rb);
+      darkPlanet(d, w, h, w * 0.27, h * 0.17, Math.max(2, m * 0.016));
+      pulsar(
+        d,
+        w,
+        h,
+        t,
+        Math.round(w * 0.58),
+        Math.round(h * 0.11),
+        Math.round(m * 0.14)
+      );
+      ringedPlanet(d, w, h, w * 0.13, h * 0.76, Math.max(5, m * 0.055));
+      gasGiant(d, w, h, w * 0.47, h * 0.9, Math.max(6, m * 0.07));
+      rustPlanet(d, w, h, w * 0.74, h * 0.46, Math.max(3, m * 0.027));
+      rustPlanet(d, w, h, w * 0.95, h * 0.33, Math.max(2, m * 0.016));
 
       const Re = m * 0.34;
       earth(d, w, h, t, w * 0.82, h + Re * 0.15, Re);

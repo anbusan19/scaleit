@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Google Sans';font-weight:700;src:url('google-sans-latin-700-normal.woff2')}
+@font-face{font-family:'Google Sans';font-weight:400;src:url('google-sans-latin-400-normal.woff2')}
+html,body{margin:0;width:2500px;height:500px;overflow:hidden;background:#000}
+canvas{position:absolute;left:0;top:0;width:2500px;height:500px}
+#plate{position:absolute;left:1250px;top:250px;transform:translate(-50%,-50%);width:660px;height:250px;background:#f8f7f2;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:'Google Sans',sans-serif;color:#292d32}
+#w{font-weight:700;font-size:140px;letter-spacing:-0.035em;line-height:1}
+#t{font-weight:400;font-size:34px;color:#686b70;letter-spacing:-0.01em}
+</style></head><body><canvas id="c" width="2500" height="500"></canvas>
+<div id="plate"><div id="w">scaleit.</div><div id="t">How big is your world?</div></div>
+<script>
+const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+(async()=>{
+ const [n,d]=await Promise.all([load('night.png'),load('day.png')]);
+ const c=document.getElementById('c'),x=c.getContext('2d');
+ x.imageSmoothingEnabled=false;
+ // build the two full-width layers
+ const mk=()=>{const k=document.createElement('canvas');k.width=2500;k.height=500;return k};
+ const L=mk(),R=mk();
+ L.getContext('2d').drawImage(n,0,0);
+ const rc=R.getContext('2d');rc.translate(2500,0);rc.scale(-1,1);rc.drawImage(d,0,0); // mirrored: tree on the far right
+ const ld=L.getContext('2d').getImageData(0,0,2500,500),rd=rc.getImageData(0,0,2500,500);
+ // rc was transformed; re-read with identity
+ rc.setTransform(1,0,0,1,0,0);
+ const rd2=rc.getImageData(0,0,2500,500);
+ const out=x.createImageData(2500,500);
+ const S=4,band=640,start=1250-band/2;
+ for(let y=0;y<500;y++)for(let px=0;px<2500;px++){
+  const cx=Math.floor(px/S),cy=Math.floor(y/S);
+  const p=(px-start)/band;
+  const th=(B[cy&3][cx&3]+0.5)/16;
+  const useDay=p>=1?true:p<=0?false:p>th;
+  const src=useDay?rd2:ld;const i=(y*2500+px)*4;
+  out.data[i]=src.data[i];out.data[i+1]=src.data[i+1];out.data[i+2]=src.data[i+2];out.data[i+3]=255;
+ }
+ x.putImageData(out,0,0);
+ document.title='ready';
+})();
+</script></body></html>

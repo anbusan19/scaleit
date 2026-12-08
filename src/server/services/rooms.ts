@@ -30,11 +30,13 @@ import {
 export const ROOM_TTL = 7 * 24 * 60 * 60;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-const rk = {
+export const rk = {
   room: (c: string) => `room:${c}`,
   players: (c: string) => `room:${c}:players`,
   scores: (c: string) => `room:${c}:scores`,
   play: (c: string, u: string) => `room:${c}:play:${u}`,
+  ready: (c: string) => `room:${c}:ready`,
+  live: (c: string, u: string) => `room:${c}:live:${u}`,
   mine: (u: string) => `rooms:${u}`,
   invites: (u: string) => `rooms:in:${u}`,
 };
@@ -71,13 +73,13 @@ async function expireRoom(store: Store, code: string, userIds: string[]) {
   ]);
 }
 
-async function loadRoom(store: Store, code: string) {
+export async function loadRoom(store: Store, code: string) {
   const room = await store.hGetAll(rk.room(code));
   if (!room.kind) throw new GameError(404, 'No room with that code.');
   return room;
 }
 
-function puzzleIds(room: Record<string, string>): string[] {
+export function puzzleIds(room: Record<string, string>): string[] {
   const ids: string[] = [];
   for (let i = 0; room[`p${i}`]; i++) ids.push(room[`p${i}`] as string);
   return ids;
@@ -115,6 +117,7 @@ export async function createRoom(
   const r = (typeof req === 'object' && req !== null ? req : {}) as {
     kind?: unknown;
     invite?: unknown;
+    live?: unknown;
   };
   if (r.kind !== 'room' && r.kind !== 'duel')
     throw new GameError(400, 'Choose a room or a duel.');
@@ -160,6 +163,7 @@ export async function createRoom(
   shuffle(PUZZLES, rand)
     .slice(0, ROUND_COUNT)
     .forEach((p, i) => (fields[`p${i}`] = p.id));
+  if (kind === 'duel' && r.live === true) fields.live = '1';
   if (invitee) {
     fields.invitee = invitee[0];
     fields.inviteeName = invitee[1];
@@ -238,6 +242,7 @@ export async function getRoom(
   const base = {
     code,
     kind,
+    live: room.live === '1',
     host: room.hostName ?? 'unknown',
     hostIsMe: room.host === who.userId,
     playerCount: Object.keys(players).length,
@@ -371,6 +376,7 @@ export async function getMyRooms(
     rooms.push({
       code,
       kind: kind === 'duel' ? 'duel' : 'room',
+      live: room.live === '1',
       host: room.hostName ?? 'unknown',
       hostIsMe: room.host === who.userId,
       playerCount: Object.keys(players).length,

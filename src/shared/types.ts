@@ -40,6 +40,8 @@ export type RoundReveal = {
   percentError: number;
   fact: string;
   sourceUrl: string;
+  /** Live duels only: the round timed out with no answer (scores 0). */
+  missed?: boolean;
 };
 
 export type GuessResponse = {
@@ -145,6 +147,8 @@ export type RoomPlayer = {
 export type RoomView = {
   code: string;
   kind: RoomKind;
+  /** Live duels are played together, in real time. */
+  live: boolean;
   host: string;
   hostIsMe: boolean;
   /** Only members see the player list. */
@@ -163,6 +167,7 @@ export type RoomView = {
 export type RoomSummary = {
   code: string;
   kind: RoomKind;
+  live: boolean;
   host: string;
   hostIsMe: boolean;
   playerCount: number;
@@ -178,3 +183,53 @@ export type RoomsList = {
 
 export const ROOM_LIMITS = { players: 12, perUser: 20, inbox: 20 } as const;
 export const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;
+
+/** Shared clock for live duels (milliseconds). */
+export const LIVE_TIMING = {
+  roundMs: 20000,
+  revealMs: 7000,
+  countdownMs: 4000,
+  /** Network allowance for an answer sent right at the buzzer. */
+  graceMs: 1000,
+} as const;
+
+export type LivePhase = 'lobby' | 'countdown' | 'guess' | 'reveal' | 'done';
+
+export type LiveRoundResult = {
+  index: number;
+  me: RoundReveal;
+  opponent: {
+    guess: number;
+    score: number;
+    percentError: number;
+    missed: boolean;
+  };
+};
+
+export type LiveState = {
+  code: string;
+  /** Server clock when this was built; clients correct for their own offset. */
+  serverNow: number;
+  phase: LivePhase;
+  /** Current round, 0-based. */
+  index: number;
+  me: { username: string; ready: boolean; locked: boolean };
+  opponent: {
+    username: string;
+    joined: boolean;
+    ready: boolean;
+    locked: boolean;
+  };
+  /** When round 1 starts, once both players are ready. */
+  startsAt: number | null;
+  roundStartsAt: number | null;
+  /** End of the answer window for the current round. */
+  deadline: number | null;
+  /** When the next round begins (reveal ends); null on the last round. */
+  nextStartsAt: number | null;
+  rounds: PublicRound[];
+  /** Results for rounds that have ended. */
+  results: LiveRoundResult[];
+  totals: { me: number; opponent: number };
+  outcome: 'win' | 'lose' | 'tie' | null;
+};

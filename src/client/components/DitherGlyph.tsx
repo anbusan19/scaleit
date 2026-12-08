@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export type Glyph = 'sun' | 'target' | 'infinity';
+export type Glyph = 'sun' | 'target' | 'infinity' | 'duo';
 
 const CELL = 4;
 const BAYER = [
@@ -24,6 +24,12 @@ function coverage(glyph: Glyph, x: number, y: number): number {
     // Concentric rings that fade toward the outside.
     const ring = Math.abs(((r * 4) % 1) - 0.5) < 0.2 ? 1 : 0;
     return r < 0.98 ? ring * (1 - r * 0.45) : 0;
+  }
+  if (glyph === 'duo') {
+    // Two overlapping soft discs.
+    const d1 = Math.hypot(x + 0.38, y);
+    const d2 = Math.hypot(x - 0.38, y);
+    return Math.max(0, 1 - Math.min(d1, d2) / 0.6) * 1.1;
   }
   // Lemniscate band: points where (x²+y²)² ≈ 2a²(x²−y²).
   const px = x * 1.15;

@@ -7,6 +7,9 @@ import type {
   GuessResponse,
   LeaderboardResponse,
   PlayState,
+  RoomKind,
+  RoomsList,
+  RoomView,
   ResultsResponse,
   RunGuessResponse,
   RunMode,
@@ -52,6 +55,19 @@ export const api = {
   ) =>
     request<LeaderboardResponse>(
       `/api/leaderboard?board=${board}&offset=${offset}&limit=${limit}&scope=${scope}`
+    ),
+  rooms: () => request<RoomsList>('/api/rooms'),
+  createRoom: (kind: RoomKind, invite?: string) =>
+    request<RoomView>('/api/rooms', post({ kind, invite })),
+  room: (code: string) => request<RoomView>(`/api/rooms/${code}`),
+  joinRoom: (code: string) =>
+    request<RoomView>(`/api/rooms/${code}/join`, { method: 'POST' }),
+  declineDuel: (code: string) =>
+    request<RoomsList>(`/api/rooms/${code}/decline`, { method: 'POST' }),
+  roomGuess: (code: string, roundIndex: number, ratio: number) =>
+    request<RunGuessResponse>(
+      `/api/rooms/${code}/guess`,
+      post({ roundIndex, ratio, requestId: requestId() })
     ),
   friends: () => request<FriendsState>('/api/friends'),
   friendAction: (action: FriendAction, username: string) =>

@@ -13,6 +13,9 @@
       },
       "leaderboard": {
         "entry": "board.html"
+      },
+      "rooms": {
+        "entry": "rooms.html"
       }
     }
   },

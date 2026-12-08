@@ -30,6 +30,10 @@ export const api = {
         requestId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
       }),
     }),
+  profile: () =>
+    request<{ lastDate: string | null; current: number; best: number }>(
+      '/api/profile'
+    ),
   results: () => request<ResultsResponse>('/api/game/results'),
   leaderboard: (offset = 0, limit = 10) =>
     request<LeaderboardResponse>(

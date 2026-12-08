@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1024px;height:1024px;background:#292d32;overflow:hidden}
+canvas{width:1024px;height:1024px;image-rendering:pixelated;display:block}
+</style></head><body><canvas id="c" width="128" height="128"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+x.fillStyle='#292d32';x.fillRect(0,0,128,128);
+// soft dither field behind, calm and flat (2 tones)
+for(let j=0;j<128;j++)for(let i=0;i<128;i++){
+  const d=Math.hypot(i-92,j-34)/70; const l=Math.max(0,1-d)*0.55;
+  if(l>(B[j&3][i&3]+0.5)/16){x.fillStyle='#3a4050';x.fillRect(i,j,1,1)}
+}
+const base=100;
+// reference object: periwinkle block
+x.fillStyle='#b8c9ef';x.fillRect(24,base-30,24,30);
+// guess outline (dashed) and answer in peach
+const W=36,H=62,X=62;
+x.fillStyle='#f5bea8';x.fillRect(X,base-H,W,H);
+x.strokeStyle='#f8f7f2';
+x.fillStyle='#f8f7f2';
+for(let i=0;i<W+4;i+=4){x.fillRect(X-2+i,base-H-9,2,1)}
+for(let k=0;k<2;k++){x.fillRect(X-2+k*(W+2),base-H-9,1,1)}
+// baseline
+x.fillStyle='#f8f7f2';x.fillRect(16,base,96,2);
+// ticks on the guess side
+for(let t=0;t<4;t++){x.fillRect(X+W+6,base-H+t*16+2,5,1)}
+</script></body></html>

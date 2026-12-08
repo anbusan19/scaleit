@@ -132,7 +132,7 @@ export function SettingsScreen(p: SettingsProps) {
 
       <Group
         title="Background"
-        hint="The animated pastel dither. Turn it off for a plain background; it is also paused automatically if your device asks for reduced motion."
+        hint="The animated backgrounds. Turn them off for a plain one. Motion also stops automatically if your device asks for reduced motion."
       >
         <div
           className="flex flex-wrap gap-2"

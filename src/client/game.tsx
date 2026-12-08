@@ -46,6 +46,7 @@ export const App = () => {
           <Header
             mode={mode}
             onToggleMode={toggleMode}
+            onMenu={setView}
             onHome={view === 'hub' ? undefined : () => setView('hub')}
           />
           {view === 'hub' ? <Hub onOpen={setView} /> : null}

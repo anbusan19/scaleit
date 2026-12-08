@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
 import { ThemeToggle } from './ThemeToggle';
 import { Logo } from './Logo';
+import { MenuButton, type MenuTarget } from './MenuButton';
 import type { Mode } from '../lib/theme';
 
 export function Header({
   mode,
   onToggleMode,
   onHome,
+  onMenu,
   children,
 }: {
   mode: Mode;
   onToggleMode: () => void;
   onHome?: (() => void) | undefined;
+  onMenu: (t: MenuTarget) => void;
   children?: ReactNode;
 }) {
   return (
@@ -42,6 +45,7 @@ export function Header({
       <div className="flex">
         {children}
         <ThemeToggle mode={mode} onToggle={onToggleMode} />
+        <MenuButton onSelect={onMenu} />
       </div>
     </header>
   );

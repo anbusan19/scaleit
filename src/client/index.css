@@ -617,3 +617,40 @@ input[type='range']:disabled {
   outline: 3px solid var(--foreground);
   outline-offset: 3px;
 }
+
+/* Three-bar menu */
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  z-index: 20;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.menu-item:hover {
+  background: var(--canvas);
+}
+.menu-item:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: -3px;
+}

@@ -1,11 +1,17 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
-import { isThemeId, themeForDate, type ThemeId } from '../../shared/theme';
+import {
+  isDitherPref,
+  isThemeId,
+  themeForDate,
+  type DitherPref,
+  type ThemeId,
+} from '../../shared/theme';
 
 export type Mode = 'light' | 'dark';
 
 const KEY = 'scaleit.prefs.v1';
 
-type Prefs = { mode?: Mode; theme?: ThemeId };
+type Prefs = { mode?: Mode; theme?: ThemeId; dither?: DitherPref };
 
 export function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
@@ -18,6 +24,7 @@ function load(): Prefs {
     const prefs: Prefs = {};
     if (o.mode === 'light' || o.mode === 'dark') prefs.mode = o.mode;
     if (isThemeId(o.theme)) prefs.theme = o.theme;
+    if (isDitherPref(o.dither)) prefs.dither = o.dither;
     return prefs;
   } catch {
     return {};
@@ -55,9 +62,10 @@ export function useTheme() {
     else delete el.dataset.mode;
   }, [theme, prefs.mode]);
 
-  const update = useCallback((patch: Prefs) => {
+  const update = useCallback((patch: Prefs, clear: (keyof Prefs)[] = []) => {
     setPrefs((cur) => {
-      const next = { ...cur, ...patch };
+      const next: Prefs = { ...cur, ...patch };
+      clear.forEach((k) => delete next[k]);
       save(next);
       return next;
     });
@@ -67,8 +75,17 @@ export function useTheme() {
     theme,
     daily,
     mode,
+    /** Whether the palette follows the daily rotation. */
+    themeIsDaily: prefs.theme === undefined,
     setTheme: (t: ThemeId) => update({ theme: t }),
-    setMode: (m: Mode) => update({ mode: m }),
+    useDailyTheme: () => update({}, ['theme']),
+    /** 'system' follows the device setting. */
+    modePref: (prefs.mode ?? 'system') as Mode | 'system',
+    setMode: (m: Mode | 'system') =>
+      m === 'system' ? update({}, ['mode']) : update({ mode: m }),
+    dither: prefs.dither ?? ('auto' as DitherPref),
+    setDither: (d: DitherPref) => update({ dither: d }),
+    resetPrefs: () => update({}, ['mode', 'theme', 'dither']),
     toggleMode: () => update({ mode: mode === 'dark' ? 'light' : 'dark' }),
   };
 }

@@ -25,9 +25,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function RoomsScreen({
+  focus,
   onOpenRoom,
   onFriends,
 }: {
+  /** Which section leads: the duel list or room creation. */
+  focus: 'room' | 'duel';
   onOpenRoom: (code: string) => void;
   onFriends: () => void;
 }) {
@@ -76,10 +79,12 @@ export function RoomsScreen({
     <div className="flex flex-col fade-in w-full pb-6">
       <div className="pb-4">
         <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
-          SAME FIVE ROUNDS, YOUR OWN TIME
+          {focus === 'duel'
+            ? 'HEAD TO HEAD'
+            : 'SAME FIVE ROUNDS, YOUR OWN TIME'}
         </p>
         <h2 style={{ fontWeight: 600, fontSize: 28, letterSpacing: '-0.02em' }}>
-          Play together
+          {focus === 'duel' ? 'Duel' : 'Rooms'}
         </h2>
       </div>
 
@@ -131,103 +136,207 @@ export function RoomsScreen({
         </Section>
       ) : null}
 
-      <Section title="Room">
-        <p className="text-sm" style={{ color: 'var(--muted)' }}>
-          Create a room and share its code. Everyone plays the same five rounds
-          whenever they like.
-        </p>
-        <div>
-          <button
-            className="btn"
-            style={{ padding: '0 20px' }}
-            disabled={busy}
-            onClick={() =>
-              void guard(async () => {
-                const room = await api.createRoom('room');
-                onOpenRoom(room.code);
-              })
-            }
-          >
-            <Plus size={16} aria-hidden="true" />
-            Create room
-          </button>
-        </div>
-        <form
-          onSubmit={join}
-          className="flex gap-2"
-          aria-label="Join with a code"
-        >
-          <input
-            className="field mono"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="CODE"
-            aria-label="Room code"
-            maxLength={5}
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            style={{ letterSpacing: '0.2em', textTransform: 'uppercase' }}
-          />
-          <button
-            className="btn secondary"
-            type="submit"
-            disabled={busy || code.trim().length !== 5}
-            style={{ padding: '0 18px' }}
-          >
-            Join
-          </button>
-        </form>
-      </Section>
+      {focus === 'duel' ? (
+        <>
+          <Section title="Duel a friend">
+            {friends === null ? (
+              <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                Loading…
+              </p>
+            ) : friends.length === 0 ? (
+              <div className="flex flex-col gap-2 items-start">
+                <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                  Duels are between friends. Add someone first.
+                </p>
+                <button className="link-btn" onClick={onFriends}>
+                  Open Friends
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              friends.map((f) => (
+                <div
+                  key={f}
+                  className="flex items-center gap-2"
+                  style={{ minHeight: 48 }}
+                >
+                  <span className="flex-1 truncate" style={{ fontWeight: 600 }}>
+                    {f}
+                  </span>
+                  <button
+                    className="btn secondary"
+                    style={{
+                      minHeight: 36,
+                      height: 36,
+                      padding: '0 14px',
+                      fontSize: 14,
+                    }}
+                    disabled={busy}
+                    onClick={() =>
+                      void guard(async () => {
+                        const room = await api.createRoom('duel', f);
+                        onOpenRoom(room.code);
+                      })
+                    }
+                  >
+                    <Swords size={14} aria-hidden="true" />
+                    Duel
+                  </button>
+                </div>
+              ))
+            )}
+          </Section>
 
-      <Section title="Duel a friend">
-        {friends === null ? (
-          <p className="text-sm" style={{ color: 'var(--muted)' }}>
-            Loading…
-          </p>
-        ) : friends.length === 0 ? (
-          <div className="flex flex-col gap-2 items-start">
+          <Section title="Room">
             <p className="text-sm" style={{ color: 'var(--muted)' }}>
-              Duels are between friends. Add someone first.
+              Create a room and share its code. Everyone plays the same five
+              rounds whenever they like.
             </p>
-            <button className="link-btn" onClick={onFriends}>
-              Open Friends
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </div>
-        ) : (
-          friends.map((f) => (
-            <div
-              key={f}
-              className="flex items-center gap-2"
-              style={{ minHeight: 48 }}
-            >
-              <span className="flex-1 truncate" style={{ fontWeight: 600 }}>
-                {f}
-              </span>
+            <div>
               <button
-                className="btn secondary"
-                style={{
-                  minHeight: 36,
-                  height: 36,
-                  padding: '0 14px',
-                  fontSize: 14,
-                }}
+                className="btn"
+                style={{ padding: '0 20px' }}
                 disabled={busy}
                 onClick={() =>
                   void guard(async () => {
-                    const room = await api.createRoom('duel', f);
+                    const room = await api.createRoom('room');
                     onOpenRoom(room.code);
                   })
                 }
               >
-                <Swords size={14} aria-hidden="true" />
-                Duel
+                <Plus size={16} aria-hidden="true" />
+                Create room
               </button>
             </div>
-          ))
-        )}
-      </Section>
+            <form
+              onSubmit={join}
+              className="flex gap-2"
+              aria-label="Join with a code"
+            >
+              <input
+                className="field mono"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="CODE"
+                aria-label="Room code"
+                maxLength={5}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                style={{ letterSpacing: '0.2em', textTransform: 'uppercase' }}
+              />
+              <button
+                className="btn secondary"
+                type="submit"
+                disabled={busy || code.trim().length !== 5}
+                style={{ padding: '0 18px' }}
+              >
+                Join
+              </button>
+            </form>
+          </Section>
+        </>
+      ) : (
+        <>
+          <Section title="Room">
+            <p className="text-sm" style={{ color: 'var(--muted)' }}>
+              Create a room and share its code. Everyone plays the same five
+              rounds whenever they like.
+            </p>
+            <div>
+              <button
+                className="btn"
+                style={{ padding: '0 20px' }}
+                disabled={busy}
+                onClick={() =>
+                  void guard(async () => {
+                    const room = await api.createRoom('room');
+                    onOpenRoom(room.code);
+                  })
+                }
+              >
+                <Plus size={16} aria-hidden="true" />
+                Create room
+              </button>
+            </div>
+            <form
+              onSubmit={join}
+              className="flex gap-2"
+              aria-label="Join with a code"
+            >
+              <input
+                className="field mono"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="CODE"
+                aria-label="Room code"
+                maxLength={5}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                style={{ letterSpacing: '0.2em', textTransform: 'uppercase' }}
+              />
+              <button
+                className="btn secondary"
+                type="submit"
+                disabled={busy || code.trim().length !== 5}
+                style={{ padding: '0 18px' }}
+              >
+                Join
+              </button>
+            </form>
+          </Section>
+
+          <Section title="Duel a friend">
+            {friends === null ? (
+              <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                Loading…
+              </p>
+            ) : friends.length === 0 ? (
+              <div className="flex flex-col gap-2 items-start">
+                <p className="text-sm" style={{ color: 'var(--muted)' }}>
+                  Duels are between friends. Add someone first.
+                </p>
+                <button className="link-btn" onClick={onFriends}>
+                  Open Friends
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              friends.map((f) => (
+                <div
+                  key={f}
+                  className="flex items-center gap-2"
+                  style={{ minHeight: 48 }}
+                >
+                  <span className="flex-1 truncate" style={{ fontWeight: 600 }}>
+                    {f}
+                  </span>
+                  <button
+                    className="btn secondary"
+                    style={{
+                      minHeight: 36,
+                      height: 36,
+                      padding: '0 14px',
+                      fontSize: 14,
+                    }}
+                    disabled={busy}
+                    onClick={() =>
+                      void guard(async () => {
+                        const room = await api.createRoom('duel', f);
+                        onOpenRoom(room.code);
+                      })
+                    }
+                  >
+                    <Swords size={14} aria-hidden="true" />
+                    Duel
+                  </button>
+                </div>
+              ))
+            )}
+          </Section>
+        </>
+      )}
 
       {list && list.rooms.length > 0 ? (
         <Section title={`Your rooms · ${list.rooms.length}`}>

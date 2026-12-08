@@ -16,6 +16,7 @@ export type View =
   | 'settings'
   | 'friends'
   | 'rooms'
+  | 'duel'
   | 'room';
 
 function useCountdown() {
@@ -159,18 +160,28 @@ export function Hub({
             onClick={() => onOpen('endless')}
           />
         </div>
-        <Tile
-          wide
-          glyph="duo"
-          name="Play together"
-          meta={
-            invites > 0
-              ? `${invites} duel invite${invites === 1 ? '' : 's'}`
-              : 'Rooms and duels'
-          }
-          color="var(--rose)"
-          onClick={() => onOpen('rooms')}
-        />
+        <div className="grid grid-cols-2 gap-3">
+          <Tile
+            wide
+            glyph="duo"
+            name="Rooms"
+            meta="Share a code"
+            color="var(--rose)"
+            onClick={() => onOpen('rooms')}
+          />
+          <Tile
+            wide
+            glyph="versus"
+            name="Duel"
+            meta={
+              invites > 0
+                ? `${invites} invite${invites === 1 ? '' : 's'}`
+                : 'With a friend'
+            }
+            color="var(--periwinkle)"
+            onClick={() => onOpen('duel')}
+          />
+        </div>
       </nav>
     </div>
   );

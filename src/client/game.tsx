@@ -27,6 +27,7 @@ const VIEWS: View[] = [
   'settings',
   'friends',
   'rooms',
+  'duel',
   'room',
 ];
 
@@ -102,8 +103,9 @@ export const App = () => {
             <LeaderboardScreen key={board} initial={board} />
           ) : null}
           {view === 'about' ? <AboutScreen /> : null}
-          {view === 'rooms' ? (
+          {view === 'rooms' || view === 'duel' ? (
             <RoomsScreen
+              focus={view === 'duel' ? 'duel' : 'room'}
               onOpenRoom={(code) => {
                 setRoomCode(code);
                 setView('room');

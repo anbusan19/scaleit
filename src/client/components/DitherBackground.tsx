@@ -43,9 +43,12 @@ function hexToRgb(hex: string): [number, number, number] {
 export function DitherBackground({
   theme,
   mode,
+  intensity = 1,
 }: {
   theme: string;
   mode?: string;
+  /** 1 = calm (gameplay); higher = denser and more saturated (home). */
+  intensity?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -74,6 +77,8 @@ export function DitherBackground({
     const draw = (t: number) => {
       if (!img) return;
       pal = readPalette();
+      const alpha = Math.min(255, Math.round(pal.alpha * intensity));
+      const bias = Math.max(0.02, 0.26 - 0.14 * (intensity - 1));
       const data = img.data;
       for (let y = 0; y < h; y++) {
         const edge = Math.pow(Math.abs((2 * y) / h - 1), 1.4);
@@ -85,7 +90,7 @@ export function DitherBackground({
             0.14 * Math.sin((x + y) * 0.035 + t * 0.3);
           const level = v * (0.25 + 0.75 * edge);
           const on =
-            level > ((BAYER[y & 3]![x & 3] as number) + 0.5) / 16 + 0.26;
+            level > ((BAYER[y & 3]![x & 3] as number) + 0.5) / 16 + bias;
           const i = (y * w + x) * 4;
           // Slow drifting color regions pick which pastel each dotted cell uses.
           const c =
@@ -101,7 +106,7 @@ export function DitherBackground({
           data[i] = color[0];
           data[i + 1] = color[1];
           data[i + 2] = color[2];
-          data[i + 3] = on ? pal.alpha : 0;
+          data[i + 3] = on ? alpha : 0;
         }
       }
       ctx.putImageData(img, 0, 0);
@@ -134,7 +139,7 @@ export function DitherBackground({
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', start);
     };
-  }, [theme, mode]);
+  }, [theme, mode, intensity]);
 
   return <canvas ref={ref} className="dither-bg" aria-hidden="true" />;
 }

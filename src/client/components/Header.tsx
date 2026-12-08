@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ThemeToggle } from './ThemeToggle';
+import { Trophy } from 'lucide-react';
 import { Logo } from './Logo';
 import { MenuButton, type MenuTarget } from './MenuButton';
 import type { Mode } from '../lib/theme';
@@ -9,12 +10,14 @@ export function Header({
   onToggleMode,
   onHome,
   onMenu,
+  onLeaderboard,
   children,
 }: {
   mode: Mode;
   onToggleMode: () => void;
   onHome?: (() => void) | undefined;
   onMenu: (t: MenuTarget) => void;
+  onLeaderboard: () => void;
   children?: ReactNode;
 }) {
   return (
@@ -45,6 +48,14 @@ export function Header({
       <div className="flex">
         {children}
         <ThemeToggle mode={mode} onToggle={onToggleMode} />
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Leaderboard"
+          onClick={onLeaderboard}
+        >
+          <Trophy size={20} aria-hidden="true" />
+        </button>
         <MenuButton onSelect={onMenu} />
       </div>
     </header>

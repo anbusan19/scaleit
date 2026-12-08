@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Trophy } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { GameState, PlayState, RunMode } from '../../shared/types';
 import { dayIndex, secondsUntilNextUtcDay } from '../../shared/theme';
 import { api } from '../lib/api';
@@ -142,14 +142,6 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
           />
         </div>
       </nav>
-      <button
-        className="link-btn"
-        style={{ alignSelf: 'flex-start' }}
-        onClick={() => onOpen('leaderboard')}
-      >
-        <Trophy size={16} aria-hidden="true" />
-        Leaderboard
-      </button>
     </div>
   );
 }

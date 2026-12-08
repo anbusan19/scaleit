@@ -9,6 +9,7 @@ export const devvitStore: Store = {
   hGetAll: (k) => redis.hGetAll(k),
   hSetNX: (k, f, v) => redis.hSetNX(k, f, v),
   hSet: (k, fields) => redis.hSet(k, fields),
+  hDel: (k, fields) => redis.hDel(k, fields),
   zAdd: (k, m) => redis.zAdd(k, m),
   zScore: (k, m) => redis.zScore(k, m),
   zCard: (k) => redis.zCard(k),

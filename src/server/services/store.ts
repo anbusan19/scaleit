@@ -7,6 +7,7 @@ export interface Store {
   /** Returns 1 if the field was newly written, 0 if it already existed. */
   hSetNX(key: string, field: string, value: string): Promise<number>;
   hSet(key: string, fields: Record<string, string>): Promise<unknown>;
+  hDel(key: string, fields: string[]): Promise<unknown>;
   zAdd(
     key: string,
     member: { member: string; score: number }
@@ -32,5 +33,8 @@ export const keys = {
   leaderboard: (date: string) => `leaderboard:${date}`,
   names: (date: string) => `names:${date}`,
   profile: (userId: string) => `profile:${userId}`,
+  friends: (userId: string) => `friends:${userId}`,
+  friendsIn: (userId: string) => `friends:in:${userId}`,
+  friendsOut: (userId: string) => `friends:out:${userId}`,
   rate: (userId: string, window: number) => `rate:${userId}:${window}`,
 };

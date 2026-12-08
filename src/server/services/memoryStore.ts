@@ -41,6 +41,12 @@ export function createMemoryStore(): Store {
       for (const [f, v] of Object.entries(fields)) m.set(f, v);
       return Object.keys(fields).length;
     },
+    async hDel(k, fields) {
+      const m = hashes.get(k);
+      let n = 0;
+      for (const f of fields) if (m?.delete(f)) n++;
+      return n;
+    },
     async zAdd(k, { member, score }) {
       z(k).set(member, score);
       return 1;

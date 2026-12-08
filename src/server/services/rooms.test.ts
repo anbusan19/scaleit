@@ -81,7 +81,7 @@ test('create, join and play a room; scores hidden until you finish', async () =>
   assert.equal(bobView.players.find((p) => !p.isMe)?.score, null); // bob not done
   assert.equal(bobView.players.find((p) => !p.isMe)?.status, 'finished');
 
-  await playAll(s, bob, created.code, 2);
+  await playAll(s, bob, created.code, 0.8);
   bobView = await getRoom(s, bob, created.code);
   const [first, second] = bobView.players;
   assert.equal(first?.username, 'ann');
@@ -181,7 +181,7 @@ test('duels need a friend, are private, and report win or lose', async () => {
   assert.deepEqual((await getMyRooms(s, bob)).invites, []);
   await playAll(s, ann, duel.code, 1);
   assert.equal((await getRoom(s, ann, duel.code)).outcome, null);
-  await playAll(s, bob, duel.code, 3);
+  await playAll(s, bob, duel.code, 0.8);
   assert.equal((await getRoom(s, ann, duel.code)).outcome, 'win');
   assert.equal((await getRoom(s, bob, duel.code)).outcome, 'lose');
 });

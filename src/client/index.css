@@ -648,9 +648,65 @@ input[type='range']:disabled {
   text-align: left;
 }
 .menu-item:hover {
-  background: var(--canvas);
+  background: var(--background);
 }
 .menu-item:focus-visible {
   outline: 3px solid var(--foreground);
   outline-offset: -3px;
+}
+
+/* Mode tiles */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 150px;
+  padding: 18px;
+  border: none;
+  border-radius: var(--radius-lg, 16px);
+  color: #292d32;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+.tile.featured {
+  min-height: 210px;
+}
+.tile:hover {
+  transform: translateY(-2px);
+}
+.tile:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+.tile-meta {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.tile-name {
+  margin-top: auto;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.tile.featured .tile-name {
+  font-size: 48px;
+  letter-spacing: -0.03em;
+}
+.tile-go {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #292d32;
+  color: #f8f7f2;
 }

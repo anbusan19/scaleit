@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, Info, Settings, Trophy } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, Trophy } from 'lucide-react';
 import type { GameState, PlayState, RunMode } from '../../shared/types';
 import { dayIndex, secondsUntilNextUtcDay } from '../../shared/theme';
 import { api } from '../lib/api';
@@ -24,22 +24,34 @@ function useCountdown() {
   return `${p(Math.floor(secs / 3600))}:${p(Math.floor((secs % 3600) / 60))}:${p(secs % 60)}`;
 }
 
-function Mode({
+function Tile({
   name,
   meta,
+  color,
   onClick,
+  featured = false,
+  children,
 }: {
   name: string;
   meta: string;
+  color: string;
   onClick: () => void;
+  featured?: boolean;
+  children?: ReactNode;
 }) {
   return (
-    <button type="button" className="mode-row" onClick={onClick}>
-      <span className="flex-1 text-left">
-        <span className="mode-name">{name}</span>
-        <span className="mono mode-meta">{meta}</span>
+    <button
+      type="button"
+      className={`tile${featured ? ' featured' : ''}`}
+      style={{ background: color }}
+      onClick={onClick}
+    >
+      <span className="mono tile-meta">{meta}</span>
+      <span className="tile-name">{name}</span>
+      {children}
+      <span className="tile-go" aria-hidden="true">
+        <ArrowRight size={20} />
       </span>
-      <ArrowRight size={20} className="mode-arrow" aria-hidden="true" />
     </button>
   );
 }
@@ -79,38 +91,65 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
     return r && !r.complete ? `Resume · round ${r.reveals.length + 1}` : fresh;
   };
 
+  const done = daily?.reveals.length ?? 0;
+
   return (
-    <div className="flex flex-col gap-8 fade-in pt-4">
-      <p className="mono text-xs" style={{ color: 'var(--muted)' }}>
-        NEXT DAILY IN {countdown}
-      </p>
-      <nav aria-label="Game modes" className="flex flex-col">
-        <Mode name="Daily" meta={dailyMeta} onClick={() => onOpen('daily')} />
-        <Mode
-          name="Practice"
-          meta={runMeta('practice', 'Random · unranked')}
-          onClick={() => onOpen('practice')}
-        />
-        <Mode
-          name="Endless"
-          meta={runMeta('endless', 'Until a round scores under 50')}
-          onClick={() => onOpen('endless')}
-        />
+    <div className="flex flex-col gap-4 fade-in pt-2">
+      <nav aria-label="Game modes" className="flex flex-col gap-3">
+        <Tile
+          featured
+          name="Daily"
+          meta={dailyMeta}
+          color="var(--butter)"
+          onClick={() => onOpen('daily')}
+        >
+          <span
+            className="flex gap-1"
+            aria-hidden="true"
+            style={{ marginTop: 16 }}
+          >
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                style={{
+                  height: 4,
+                  flex: 1,
+                  borderRadius: 2,
+                  background: i < done ? '#292d32' : 'rgba(41,45,50,0.2)',
+                }}
+              />
+            ))}
+          </span>
+          <span
+            className="mono"
+            style={{ fontSize: 12, marginTop: 10, opacity: 0.7 }}
+          >
+            NEXT IN {countdown}
+          </span>
+        </Tile>
+        <div className="grid grid-cols-2 gap-3">
+          <Tile
+            name="Practice"
+            meta={runMeta('practice', 'Unranked')}
+            color="var(--sage)"
+            onClick={() => onOpen('practice')}
+          />
+          <Tile
+            name="Endless"
+            meta={runMeta('endless', 'Until under 50')}
+            color="var(--lavender)"
+            onClick={() => onOpen('endless')}
+          />
+        </div>
       </nav>
-      <div className="flex gap-4">
-        <button className="link-btn" onClick={() => onOpen('leaderboard')}>
-          <Trophy size={16} aria-hidden="true" />
-          Leaderboard
-        </button>
-        <button className="link-btn" onClick={() => onOpen('about')}>
-          <Info size={16} aria-hidden="true" />
-          About
-        </button>
-        <button className="link-btn" onClick={() => onOpen('settings')}>
-          <Settings size={16} aria-hidden="true" />
-          Settings
-        </button>
-      </div>
+      <button
+        className="link-btn"
+        style={{ alignSelf: 'flex-start' }}
+        onClick={() => onOpen('leaderboard')}
+      >
+        <Trophy size={16} aria-hidden="true" />
+        Leaderboard
+      </button>
     </div>
   );
 }

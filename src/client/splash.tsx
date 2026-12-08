@@ -18,16 +18,21 @@ export const Splash = () => {
         <ThemeToggle mode={mode} onToggle={toggleMode} />
       </div>
       <main className="above app flex flex-col items-center justify-center gap-8 px-6 text-center max-w-sm mx-auto">
-        <h1
-          style={{
-            fontWeight: 700,
-            fontSize: 44,
-            letterSpacing: '-0.03em',
-            lineHeight: 1,
-          }}
-        >
-          scaleit.
-        </h1>
+        <div className="flex flex-col items-center gap-3">
+          <h1
+            style={{
+              fontWeight: 700,
+              fontSize: 44,
+              letterSpacing: '-0.03em',
+              lineHeight: 1,
+            }}
+          >
+            scaleit.
+          </h1>
+          <p style={{ fontSize: 14, fontWeight: 400, opacity: 0.85 }}>
+            How big is your world?
+          </p>
+        </div>
         <div className="flex items-center gap-5">
           <button
             className="round-btn"

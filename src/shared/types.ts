@@ -87,3 +87,22 @@ export type LeaderboardResponse = {
   total: number;
   offset: number;
 };
+
+export type GameMode = 'daily' | 'practice' | 'endless';
+export type RunMode = Exclude<GameMode, 'daily'>;
+
+/** Mode-agnostic play state used by the round screens. */
+export type PlayState = {
+  id: string;
+  mode: GameMode;
+  rounds: PublicRound[];
+  reveals: RoundReveal[];
+  complete: boolean;
+  totalScore: number;
+  /** Fixed round count, or null when the mode continues until you miss. */
+  maxRounds: number | null;
+};
+
+export type RunGuessResponse = { reveal: RoundReveal; state: PlayState };
+
+export type BoardId = 'daily' | 'endless';

@@ -8,10 +8,11 @@ export function isChallengeId(v: unknown): v is string {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
-export function isRoundIndex(v: unknown): v is number {
-  return (
-    Number.isInteger(v) && (v as number) >= 0 && (v as number) < ROUND_COUNT
-  );
+export function isRoundIndex(
+  v: unknown,
+  count: number = ROUND_COUNT
+): v is number {
+  return Number.isInteger(v) && (v as number) >= 0 && (v as number) < count;
 }
 
 export function isRatio(v: unknown, min = 1e-3, max = 1e3): v is number {

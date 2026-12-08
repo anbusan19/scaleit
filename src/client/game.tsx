@@ -10,6 +10,8 @@ import { DailyView } from './screens/Daily';
 import { RunView } from './screens/RunView';
 import { LeaderboardScreen } from './screens/Leaderboard';
 import { AboutScreen } from './screens/About';
+import { SettingsScreen } from './screens/Settings';
+import { ditherIntensity } from '../shared/theme';
 
 const VIEWS: View[] = [
   'hub',
@@ -18,6 +20,7 @@ const VIEWS: View[] = [
   'endless',
   'leaderboard',
   'about',
+  'settings',
 ];
 
 function startView(): View {
@@ -26,14 +29,18 @@ function startView(): View {
 }
 
 export const App = () => {
-  const { theme, daily, mode, setTheme, setMode, toggleMode } = useTheme();
+  const t = useTheme();
+  const { theme, daily, mode, toggleMode } = t;
+  const intensity = ditherIntensity(t.dither, 'app', mode);
   useUiScale();
   const [view, setView] = useState<View>(startView);
   const [board, setBoard] = useState<'daily' | 'endless'>('daily');
 
   return (
     <>
-      <DitherBackground theme={theme} mode={mode} />
+      {intensity === null ? null : (
+        <DitherBackground theme={theme} mode={mode} intensity={intensity} />
+      )}
       <div className="above">
         <main className="p-3 max-w-md mx-auto app flex flex-col gap-4">
           <Header
@@ -58,13 +65,19 @@ export const App = () => {
           {view === 'leaderboard' ? (
             <LeaderboardScreen key={board} initial={board} />
           ) : null}
-          {view === 'about' ? (
-            <AboutScreen
-              mode={mode}
-              onSetMode={setMode}
+          {view === 'about' ? <AboutScreen /> : null}
+          {view === 'settings' ? (
+            <SettingsScreen
+              modePref={t.modePref}
+              onSetMode={t.setMode}
               theme={theme}
               daily={daily}
-              onPickTheme={setTheme}
+              themeIsDaily={t.themeIsDaily}
+              onPickTheme={t.setTheme}
+              onDailyTheme={t.useDailyTheme}
+              dither={t.dither}
+              onSetDither={t.setDither}
+              onReset={t.resetPrefs}
             />
           ) : null}
         </main>

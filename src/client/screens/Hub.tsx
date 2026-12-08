@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Info, Trophy } from 'lucide-react';
+import { ArrowRight, Info, Settings, Trophy } from 'lucide-react';
 import type { GameState, PlayState, RunMode } from '../../shared/types';
 import { dayIndex, secondsUntilNextUtcDay } from '../../shared/theme';
 import { api } from '../lib/api';
 import { todayUtc } from '../lib/theme';
 
 export type View =
-  'hub' | 'daily' | 'practice' | 'endless' | 'leaderboard' | 'about';
+  | 'hub'
+  | 'daily'
+  | 'practice'
+  | 'endless'
+  | 'leaderboard'
+  | 'about'
+  | 'settings';
 
 function useCountdown() {
   const [secs, setSecs] = useState(() => secondsUntilNextUtcDay());
@@ -99,6 +105,10 @@ export function Hub({ onOpen }: { onOpen: (v: View) => void }) {
         <button className="link-btn" onClick={() => onOpen('about')}>
           <Info size={16} aria-hidden="true" />
           About
+        </button>
+        <button className="link-btn" onClick={() => onOpen('settings')}>
+          <Settings size={16} aria-hidden="true" />
+          Settings
         </button>
       </div>
     </div>

@@ -31,6 +31,6 @@ test('every puzzle references known objects and its answer fits the range with m
   }
 });
 
-test('at least 14 puzzles available for a week of daily sets', () => {
-  assert.ok(PUZZLES.length >= 14);
+test('enough puzzles that a pool shuffle repeats only after two weeks', () => {
+  assert.ok(PUZZLES.length >= 70);
 });

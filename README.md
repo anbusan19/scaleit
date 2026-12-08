@@ -103,7 +103,7 @@ src/client/            React app (game.html, splash.html, board.html, rooms.html
   screens/             Daily, Play, Round, Results, Leaderboard, Friends, Rooms, LiveDuel, About, Settings
   components/          ScaleCanvas, RatioSlider, dither scenes, header, theme controls
 src/server/
-  catalog/             23 objects and 18 curated puzzles (server only)
+  catalog/             23 objects and 77 curated puzzles (server only)
   services/            daily, session, scoring, leaderboard, runs, friends, rooms, live, posts, rate limit
   routes/              api, scheduler, menu, triggers
 src/shared/            types, validation, ratio math, layout, themes

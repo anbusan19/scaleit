@@ -128,6 +128,360 @@ export const PUZZLES: readonly PuzzleRound[] = [
     SMALL,
     'Standard doors are built a little taller than most people.'
   ),
+  p(
+    'human',
+    'doubledecker',
+    SMALL,
+    'A London double-decker bus is about 2.4 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'plane747',
+    MID,
+    'A Boeing 747 is about 11 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'bigben',
+    MID,
+    'The Elizabeth Tower is about 53 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'eiffel',
+    LARGE,
+    'The Eiffel Tower is about 183 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'pyramid',
+    MID,
+    'The Great Pyramid is about 77 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'opera',
+    MID,
+    'The Sydney Opera House is about 36 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'empire',
+    LARGE,
+    'The Empire State Building is about 212 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'burj',
+    LARGE,
+    'The Burj Khalifa is about 460 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'bottle',
+    SMALL,
+    'A wine bottle is about 17% as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'goal',
+    SMALL,
+    'A soccer goal is about 1.4 times as tall as an adult human.'
+  ),
+  p(
+    'human',
+    'tennisnet',
+    SMALL,
+    'A tennis net is about 51% as tall as an adult human.'
+  ),
+  p(
+    'door',
+    'giraffe',
+    SMALL,
+    'A giraffe is about 2.7 times as tall as an interior door.'
+  ),
+  p(
+    'door',
+    'elephant',
+    SMALL,
+    'An African elephant is about 1.6 times as tall as an interior door.'
+  ),
+  p(
+    'door',
+    'tennisnet',
+    SMALL,
+    'A tennis net is about 45% as tall as an interior door.'
+  ),
+  p(
+    'door',
+    'goal',
+    SMALL,
+    'A soccer goal is about 1.2 times as tall as an interior door.'
+  ),
+  p(
+    'giraffe',
+    'doubledecker',
+    SMALL,
+    'A London double-decker bus is about 80% as tall as a giraffe.'
+  ),
+  p(
+    'giraffe',
+    'plane747',
+    SMALL,
+    'A Boeing 747 is about 3.5 times as tall as a giraffe.'
+  ),
+  p(
+    'giraffe',
+    'liberty',
+    MID,
+    'The Statue of Liberty is about 17 times as tall as a giraffe.'
+  ),
+  p(
+    'giraffe',
+    'pyramid',
+    MID,
+    'The Great Pyramid is about 25 times as tall as a giraffe.'
+  ),
+  p(
+    'elephant',
+    'doubledecker',
+    SMALL,
+    'A London double-decker bus is about 1.3 times as tall as an African elephant.'
+  ),
+  p(
+    'elephant',
+    'plane747',
+    SMALL,
+    'A Boeing 747 is about 5.9 times as tall as an African elephant.'
+  ),
+  p(
+    'doubledecker',
+    'plane747',
+    SMALL,
+    'A Boeing 747 is about 4.4 times as tall as a London double-decker bus.'
+  ),
+  p(
+    'doubledecker',
+    'liberty',
+    MID,
+    'The Statue of Liberty is about 21 times as tall as a London double-decker bus.'
+  ),
+  p(
+    'plane747',
+    'liberty',
+    SMALL,
+    'The Statue of Liberty is about 4.8 times as tall as a Boeing 747.'
+  ),
+  p(
+    'plane747',
+    'bigben',
+    SMALL,
+    'The Elizabeth Tower is about 4.9 times as tall as a Boeing 747.'
+  ),
+  p(
+    'plane747',
+    'opera',
+    SMALL,
+    'The Sydney Opera House is about 3.4 times as tall as a Boeing 747.'
+  ),
+  p(
+    'plane747',
+    'eiffel',
+    MID,
+    'The Eiffel Tower is about 17 times as tall as a Boeing 747.'
+  ),
+  p(
+    'liberty',
+    'pyramid',
+    SMALL,
+    'The Great Pyramid is about 1.5 times as tall as the Statue of Liberty.'
+  ),
+  p(
+    'liberty',
+    'washington',
+    SMALL,
+    'The Washington Monument is about 1.8 times as tall as the Statue of Liberty.'
+  ),
+  p(
+    'liberty',
+    'empire',
+    SMALL,
+    'The Empire State Building is about 4.1 times as tall as the Statue of Liberty.'
+  ),
+  p(
+    'liberty',
+    'burj',
+    MID,
+    'The Burj Khalifa is about 8.9 times as tall as the Statue of Liberty.'
+  ),
+  p(
+    'bigben',
+    'eiffel',
+    SMALL,
+    'The Eiffel Tower is about 3.4 times as tall as the Elizabeth Tower.'
+  ),
+  p(
+    'bigben',
+    'empire',
+    SMALL,
+    'The Empire State Building is about 4 times as tall as the Elizabeth Tower.'
+  ),
+  p(
+    'bigben',
+    'washington',
+    SMALL,
+    'The Washington Monument is about 1.8 times as tall as the Elizabeth Tower.'
+  ),
+  p(
+    'bigben',
+    'opera',
+    SMALL,
+    'The Sydney Opera House is about 68% as tall as the Elizabeth Tower.'
+  ),
+  p(
+    'bigben',
+    'burj',
+    MID,
+    'The Burj Khalifa is about 8.6 times as tall as the Elizabeth Tower.'
+  ),
+  p(
+    'pyramid',
+    'eiffel',
+    SMALL,
+    'The Eiffel Tower is about 2.4 times as tall as the Great Pyramid.'
+  ),
+  p(
+    'pyramid',
+    'washington',
+    SMALL,
+    'The Washington Monument is about 1.2 times as tall as the Great Pyramid.'
+  ),
+  p(
+    'pyramid',
+    'burj',
+    SMALL,
+    'The Burj Khalifa is about 6 times as tall as the Great Pyramid.'
+  ),
+  p(
+    'pyramid',
+    'opera',
+    SMALL,
+    'The Sydney Opera House is about 47% as tall as the Great Pyramid.'
+  ),
+  p(
+    'pyramid',
+    'empire',
+    SMALL,
+    'The Empire State Building is about 2.8 times as tall as the Great Pyramid.'
+  ),
+  p(
+    'eiffel',
+    'burj',
+    SMALL,
+    'The Burj Khalifa is about 2.5 times as tall as the Eiffel Tower.'
+  ),
+  p(
+    'eiffel',
+    'washington',
+    SMALL,
+    'The Washington Monument is about 51% as tall as the Eiffel Tower.'
+  ),
+  p(
+    'eiffel',
+    'opera',
+    SMALL,
+    'The Sydney Opera House is about 20% as tall as the Eiffel Tower.'
+  ),
+  p(
+    'washington',
+    'empire',
+    SMALL,
+    'The Empire State Building is about 2.3 times as tall as the Washington Monument.'
+  ),
+  p(
+    'washington',
+    'burj',
+    SMALL,
+    'The Burj Khalifa is about 4.9 times as tall as the Washington Monument.'
+  ),
+  p(
+    'washington',
+    'opera',
+    SMALL,
+    'The Sydney Opera House is about 38% as tall as the Washington Monument.'
+  ),
+  p(
+    'opera',
+    'empire',
+    SMALL,
+    'The Empire State Building is about 5.9 times as tall as the Sydney Opera House.'
+  ),
+  p(
+    'opera',
+    'burj',
+    MID,
+    'The Burj Khalifa is about 13 times as tall as the Sydney Opera House.'
+  ),
+  p(
+    'opera',
+    'eiffel',
+    SMALL,
+    'The Eiffel Tower is about 5.1 times as tall as the Sydney Opera House.'
+  ),
+  p(
+    'tennisnet',
+    'bottle',
+    SMALL,
+    'A wine bottle is about 33% as tall as a tennis net.'
+  ),
+  p(
+    'tennisnet',
+    'bowlingpin',
+    SMALL,
+    'A bowling pin is about 42% as tall as a tennis net.'
+  ),
+  p(
+    'bottle',
+    'pencil',
+    SMALL,
+    'A new pencil is about 63% as long as a wine bottle.'
+  ),
+  p(
+    'bottle',
+    'bowlingpin',
+    SMALL,
+    'A bowling pin is about 1.3 times as tall as a wine bottle.'
+  ),
+  p(
+    'can',
+    'pencil',
+    SMALL,
+    'A new pencil is about 1.6 times as long as a soda can.'
+  ),
+  p(
+    'pencil',
+    'soccerball',
+    SMALL,
+    'A soccer ball is about 1.2 times as wide as a new pencil.'
+  ),
+  p(
+    'pencil',
+    'basketball',
+    SMALL,
+    'A basketball is about 1.3 times as wide as a new pencil.'
+  ),
+  p(
+    'bowlingpin',
+    'can',
+    SMALL,
+    'A soda can is about 32% as tall as a bowling pin.'
+  ),
+  p(
+    'bowlingpin',
+    'bottle',
+    SMALL,
+    'A wine bottle is about 79% as tall as a bowling pin.'
+  ),
 ];
 
 export function actualRatio(round: PuzzleRound): number {

@@ -114,9 +114,7 @@ test('endless: rounds append until a score under the strike line, then best is r
     const r = state.rounds[i]!;
     const puzzle = PUZZLES.find(
       (p) =>
-        p.referenceId ===
-          (r as never as { reference: { assetId: string } }).reference
-            .assetId && p.targetId === r.target.assetId
+        p.referenceId === r.reference.assetId && p.targetId === r.target.assetId
     )!;
     const res = await submitRunGuess(
       store,

@@ -154,7 +154,7 @@ export async function submitRunGuess(
   }
 
   let current = await store.hGetAll(key);
-  let { puzzleIds, reveals } = parse(current);
+  const { puzzleIds, reveals } = parse(current);
   const reveal = reveals[idx];
   if (!reveal) throw new GameError(409, 'Rounds must be played in order');
 
@@ -165,7 +165,6 @@ export async function submitRunGuess(
   ) {
     await store.hSetNX(key, `p${reveals.length}`, pickNext(puzzleIds, rand));
     current = await store.hGetAll(key);
-    ({ puzzleIds, reveals } = parse(current));
   }
   const state = toState(r.runId, mode, current);
   if (mode === 'endless' && state.complete)

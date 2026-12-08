@@ -3,12 +3,15 @@
 export const SCHEMA_VERSION = 1;
 
 export type Axis = 'height' | 'width';
+export type Measure = 'height' | 'width' | 'length' | 'diameter';
 
 /** Object info that is safe to show before the guess is locked (no dimensions). */
 export type PublicObject = {
   assetId: string;
   name: string;
   axis: Axis;
+  measure: Measure;
+  keepCase: boolean;
 };
 
 export type PublicRound = {

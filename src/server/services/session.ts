@@ -66,9 +66,21 @@ export function toPublicRounds(snapshot: Snapshot): PublicRound[] {
     const tgt = getObject(p.targetId);
     return {
       index,
-      reference: { assetId: ref.assetId, name: ref.name, axis: ref.axis },
+      reference: {
+        assetId: ref.assetId,
+        name: ref.name,
+        axis: ref.axis,
+        measure: ref.measure,
+        keepCase: ref.keepCase,
+      },
       referenceDimensionM: ref.dimensionM,
-      target: { assetId: tgt.assetId, name: tgt.name, axis: tgt.axis },
+      target: {
+        assetId: tgt.assetId,
+        name: tgt.name,
+        axis: tgt.axis,
+        measure: tgt.measure,
+        keepCase: tgt.keepCase,
+      },
       minRatio: p.minRatio,
       maxRatio: p.maxRatio,
     };

@@ -1,4 +1,4 @@
-import type { Axis } from '../../shared/types.ts';
+import type { Axis, Measure } from '../../shared/types.ts';
 
 /** Server-only answer catalog. Never import this from client or shared code. */
 export interface ObjectRecord {
@@ -7,6 +7,10 @@ export interface ObjectRecord {
   /** Key into the client silhouette set. */
   assetId: string;
   axis: Axis;
+  /** Word for the measurement shown to players. */
+  measure: Measure;
+  /** Keep the name's capitalization mid-sentence (proper nouns). */
+  keepCase: boolean;
   /** Representative (typical) dimension along `axis`, in meters. */
   dimensionM: number;
   sourceUrl: string;
@@ -24,13 +28,16 @@ function o(
   axis: Axis,
   dimensionM: number,
   page: string,
-  sourceNote: string
+  sourceNote: string,
+  extra: { measure?: Measure; keepCase?: boolean } = {}
 ): ObjectRecord {
   return {
     id,
     name,
     assetId: id,
     axis,
+    measure: extra.measure ?? axis,
+    keepCase: extra.keepCase ?? false,
     dimensionM,
     sourceUrl: W + page,
     sourceNote,
@@ -62,7 +69,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     3.3,
     'African_bush_elephant',
-    'Typical adult male shoulder height.'
+    'Typical adult male shoulder height.',
+    { keepCase: true }
   ),
   o(
     'door',
@@ -78,7 +86,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     4.4,
     'AEC_Routemaster',
-    'Routemaster height is about 4.4 m.'
+    'Routemaster height is about 4.4 m.',
+    { keepCase: true }
   ),
   o(
     'liberty',
@@ -86,7 +95,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     93,
     'Statue_of_Liberty',
-    'Ground to torch tip, about 93 m.'
+    'Ground to torch tip, about 93 m.',
+    { keepCase: true }
   ),
   o(
     'eiffel',
@@ -94,7 +104,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     330,
     'Eiffel_Tower',
-    'Current total height including antennas, about 330 m.'
+    'Current total height including antennas, about 330 m.',
+    { keepCase: true }
   ),
   o(
     'empire',
@@ -102,7 +113,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     381,
     'Empire_State_Building',
-    'Roof height, 381 m (443 m with antenna).'
+    'Roof height, 381 m (443 m with antenna).',
+    { keepCase: true }
   ),
   o(
     'burj',
@@ -110,7 +122,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     828,
     'Burj_Khalifa',
-    'Architectural height, 828 m.'
+    'Architectural height, 828 m.',
+    { keepCase: true }
   ),
   o(
     'bigben',
@@ -118,7 +131,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     96,
     'Big_Ben',
-    'Tower height, about 96 m.'
+    'Tower height, about 96 m.',
+    { keepCase: true }
   ),
   o(
     'pyramid',
@@ -126,7 +140,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     138.5,
     'Great_Pyramid_of_Giza',
-    'Current height, about 138.5 m (originally about 146.6 m).'
+    'Current height, about 138.5 m (originally about 146.6 m).',
+    { keepCase: true }
   ),
   o(
     'plane747',
@@ -134,7 +149,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     19.4,
     'Boeing_747-400',
-    'Overall height, about 19.4 m.'
+    'Overall height, about 19.4 m.',
+    { keepCase: true }
   ),
   o(
     'whale',
@@ -142,7 +158,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'width',
     25,
     'Blue_whale',
-    'Representative adult length; large adults reach about 30 m.'
+    'Representative adult length; large adults reach about 30 m.',
+    { measure: 'length' }
   ),
   o(
     'goal',
@@ -182,7 +199,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'width',
     0.24,
     'Basketball_(ball)',
-    'Official size 7 diameter, about 24 cm.'
+    'Official size 7 diameter, about 24 cm.',
+    { measure: 'diameter' }
   ),
   o(
     'soccerball',
@@ -190,7 +208,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'width',
     0.22,
     'Association_football',
-    'Size 5 ball diameter, about 22 cm.'
+    'Size 5 ball diameter, about 22 cm.',
+    { measure: 'diameter' }
   ),
   o(
     'bowlingpin',
@@ -206,7 +225,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'width',
     0.19,
     'Pencil',
-    'Typical new pencil length, about 19 cm.'
+    'Typical new pencil length, about 19 cm.',
+    { measure: 'length' }
   ),
   o(
     'washington',
@@ -214,7 +234,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     169,
     'Washington_Monument',
-    'Height is 555 ft (169 m).'
+    'Height is 555 ft (169 m).',
+    { keepCase: true }
   ),
   o(
     'opera',
@@ -222,7 +243,8 @@ export const OBJECTS: readonly ObjectRecord[] = [
     'height',
     65,
     'Sydney_Opera_House',
-    'Highest roof shell is about 65 m above sea level.'
+    'Highest roof shell is about 65 m above sea level.',
+    { keepCase: true }
   ),
 ];
 

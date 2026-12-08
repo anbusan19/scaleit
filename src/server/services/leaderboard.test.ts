@@ -62,3 +62,11 @@ test('duplicate completion does not inflate stats', async () => {
   await finalizeCompletion(s, D, { userId: 'a', username: 'user_a' }, 400);
   assert.equal((await getStats(s, D, null)).playerCount, 4);
 });
+
+test('me reports own rank and score even when off the page', async () => {
+  const s = await seed();
+  const lb = await getLeaderboard(s, D, 'c', 0, 1);
+  assert.equal(lb.entries.length, 1);
+  assert.deepEqual(lb.me, { rank: 4, score: 250 });
+  assert.equal((await getLeaderboard(s, D, 'nobody', 0, 5)).me, null);
+});

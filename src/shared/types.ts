@@ -86,6 +86,8 @@ export type LeaderboardResponse = {
   entries: LeaderboardEntry[];
   total: number;
   offset: number;
+  /** The caller's own standing on this board, even outside the page. */
+  me: { rank: number; score: number } | null;
 };
 
 export type GameMode = 'daily' | 'practice' | 'endless';

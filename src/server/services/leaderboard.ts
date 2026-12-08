@@ -66,7 +66,14 @@ export async function getBoard(
     score: e.score,
     isMe: e.member === myUserId,
   }));
-  return { entries, total, offset: safeOffset };
+  const mine = all.find((e) => e.member === myUserId);
+  const me = mine
+    ? {
+        rank: all.filter((x) => x.score > mine.score).length + 1,
+        score: mine.score,
+      }
+    : null;
+  return { entries, total, offset: safeOffset, me };
 }
 
 export function getLeaderboard(

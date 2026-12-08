@@ -1,5 +1,4 @@
 import {
-  bayer,
   clamp01,
   hex,
   mix,
@@ -10,35 +9,28 @@ import {
 } from './dither';
 import { rng } from './rng';
 
-const SKY = [hex('#1668c9'), hex('#4aa4ec'), hex('#b4e4ff')];
-const FAR_LIT = hex('#9fb3e6');
-const FAR_SHADE = hex('#6f84c4');
-const NEAR_LIT = hex('#7389cf');
-const NEAR_SHADE = hex('#38478f');
-const SNOW_SHADE = hex('#b4c6ec');
-const SNOW = hex('#f4f8ff');
-const PINE = [hex('#14502a'), hex('#1f6a35')];
-const WATER: [RGB, RGB] = [hex('#1f6fc9'), hex('#6cc0f4')];
+const SKY = ['#0f55d0', '#2c82e6', '#68b2f1', '#a8d8f8'].map(hex);
+const CLOUD_LIT = hex('#fffdf2');
+const CLOUD_SHADE = hex('#c4d9f1');
+const SNOW = hex('#f6faff');
+const SNOW_SHADE = hex('#b9cdf0');
+const GROUND = ['#8fca7c', '#62b94b', '#3ea635', '#23862b'].map(hex);
+const LEAF = ['#1a5420', '#2c8428', '#57ae2e', '#9bd94b'].map(hex);
+const SHRUB = ['#17501f', '#27782a', '#46a035'].map(hex);
+const BARK: [RGB, RGB, RGB] = [hex('#4a3320'), hex('#6a4a2a'), hex('#8c6a40')];
+const WATER: [RGB, RGB] = [hex('#3f8fe0'), hex('#8ccdf6')];
 const GLINT = hex('#ffffff');
-const BIRD = hex('#34456b');
-const WING = ['#f5bea8', '#d5c5ec', '#f4e4a6'].map(hex);
-const SUN = hex('#f8e7a0');
+const BIRD = hex('#2b3a5e');
+const BLADE = ['#1f7a26', '#3f9f2e', '#7ccb3e'].map(hex);
 const WHITE = hex('#ffffff');
-const CLOUD_SHADE = hex('#d3e6f5');
-const FAR: [RGB, RGB] = [hex('#a8e68a'), hex('#74cb5a')];
-const MID: [RGB, RGB] = [hex('#52b84a'), hex('#2f9440')];
-const FRONT: [RGB, RGB] = [hex('#26903a'), hex('#146b2c')];
-const STEM = hex('#1d5f2f');
-const BLOOMS = ['#f5bea8', '#efc5d2', '#f4e4a6', '#d5c5ec', '#ffffff'].map(hex);
-const BLOOM_EYE = hex('#f4e4a6');
+const YELLOW = hex('#f4e4a6');
+const WING = ['#f5bea8', '#d5c5ec', '#f4e4a6'].map(hex);
 
-type CloudSpec = { u: number; y: number; s: number; speed: number };
-const CLOUDS: CloudSpec[] = [
-  { u: 0.12, y: 0.12, s: 0.065, speed: 0.011 },
-  { u: 0.58, y: 0.25, s: 0.042, speed: 0.008 },
-  { u: 0.82, y: 0.16, s: 0.055, speed: 0.01 },
-  { u: 0.36, y: 0.37, s: 0.033, speed: 0.0065 },
-];
+function hash2(x: number, y: number): number {
+  let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
 
 /** 1D midpoint-displacement noise in 0..1, 2^k+1 samples. */
 function fractal(k: number, rough: number, seed: number): Float32Array {
@@ -51,9 +43,7 @@ function fractal(k: number, rough: number, seed: number): Float32Array {
   for (let step = n - 1; step > 1; step >>= 1) {
     const half = step >> 1;
     for (let i = half; i < n; i += step)
-      a[i] =
-        ((a[i - half] as number) + (a[i + half] as number)) / 2 +
-        (r() - 0.5) * amp;
+      a[i] = (a[i - half]! + a[i + half]!) / 2 + (r() - 0.5) * amp;
     amp *= rough;
   }
   let lo = Infinity;
@@ -62,212 +52,371 @@ function fractal(k: number, rough: number, seed: number): Float32Array {
     lo = Math.min(lo, v);
     hi = Math.max(hi, v);
   }
-  for (let i = 0; i < n; i++) a[i] = ((a[i] as number) - lo) / (hi - lo || 1);
+  for (let i = 0; i < n; i++) a[i] = (a[i]! - lo) / (hi - lo || 1);
   return a;
 }
 
 function sample(a: Float32Array, u: number): number {
-  const f = u * (a.length - 1);
+  const f = clamp01(u) * (a.length - 1);
   const i = Math.min(a.length - 2, Math.floor(f));
-  return (a[i] as number) * (1 - (f - i)) + (a[i + 1] as number) * (f - i);
+  return a[i]! * (1 - (f - i)) + a[i + 1]! * (f - i);
 }
 
-type Flower = { u: number; v: number; bloom: RGB; phase: number; big: boolean };
+type Range = {
+  lit: RGB;
+  shade: RGB;
+  ridge: Int16Array;
+  snow: boolean;
+  forest: boolean;
+};
 
-function hill(u: number, base: number, a: number, b: number, p: number) {
-  return base + a * Math.sin(u * 5 + p) + b * Math.sin(u * 11 + p * 2);
-}
+type Cloud = { u: number; y: number; s: number; speed: number };
+const CLOUDS: Cloud[] = [
+  { u: 0.17, y: 0.15, s: 0.075, speed: 0.006 },
+  { u: 0.7, y: 0.31, s: 0.04, speed: 0.005 },
+  { u: 0.9, y: 0.25, s: 0.055, speed: 0.007 },
+  { u: 0.42, y: 0.07, s: 0.03, speed: 0.004 },
+];
+const WISPS = [
+  { u: 0.74, y: 0.06, len: 0.14, speed: 0.004 },
+  { u: 0.8, y: 0.14, len: 0.12, speed: 0.003 },
+  { u: 0.55, y: 0.2, len: 0.07, speed: 0.004 },
+];
 
-/** Daytime: dithered blue sky, drifting clouds, green plains, a few flowers. */
+type Blade = { x: number; y: number; len: number; phase: number; c: RGB };
+type Sprig = {
+  x: number;
+  y: number;
+  len: number;
+  phase: number;
+  gold: boolean;
+};
+
+/** Daytime: a wide dithered valley with layered mountains, a river and a big tree. */
 export function createSkyRenderer(): Renderer {
-  let hills: [Int16Array, Int16Array, Int16Array] = [
-    new Int16Array(0),
-    new Int16Array(0),
-    new Int16Array(0),
-  ];
-  let flowers: Flower[] = [];
-  let ridge = new Int16Array(0);
-  let ridgeFar = new Int16Array(0);
-  let snowNoise = new Float32Array(0);
-  let trees: { x: number; round: boolean; s: number }[] = [];
+  let skyBuf = new Uint8ClampedArray(0);
+  let fg = new Uint8ClampedArray(0);
+  let glints = new Int32Array(0);
+  let blades: Blade[] = [];
+  let sprigs: Sprig[] = [];
 
   return {
     resize(w, h) {
-      const mk = (base: number, a: number, b: number, p: number) => {
-        const arr = new Int16Array(w);
-        for (let x = 0; x < w; x++)
-          arr[x] = Math.round(hill(x / w, base, a, b, p) * h);
-        return arr;
-      };
-      hills = [
-        mk(0.68, 0.035, 0.015, 1),
-        mk(0.78, 0.03, 0.012, 2.4),
-        mk(0.9, 0.016, 0.006, 0.6),
-      ];
-      ridge = new Int16Array(w);
-      ridgeFar = new Int16Array(w);
-      snowNoise = new Float32Array(w);
-      const fn = fractal(8, 0.72, 3);
-      const ff = fractal(8, 0.68, 8);
-      const sn = fractal(8, 0.7, 4);
-      for (let x = 0; x < w; x++) {
-        const u = x / w;
-        // keep the middle lower so the title stays readable
-        const calm = 0.5 + 0.95 * Math.abs(u - 0.5) * 2;
-        const near = Math.pow(sample(fn, u), 1.25);
-        const far = Math.pow(sample(ff, u), 1.1);
-        ridge[x] = Math.round((0.68 - 0.3 * near * calm) * h);
-        ridgeFar[x] = Math.round((0.64 - 0.16 * far * (0.6 + calm * 0.5)) * h);
-        snowNoise[x] = sample(sn, u);
-      }
-      const tr = rng(21);
-      trees = Array.from({ length: Math.max(14, Math.round(w / 9)) }, () => ({
-        x: Math.floor(tr() * w),
-        round: tr() < 0.4,
-        s: 4 + Math.floor(tr() * 4),
-      }));
-      const r = rng(11);
-      const count = Math.max(18, Math.round(w / 3.2));
-      flowers = Array.from({ length: count }, () => {
-        const v = 0.915 + r() * 0.07;
-        return {
-          u: r(),
-          v,
-          bloom: BLOOMS[Math.floor(r() * BLOOMS.length)] as RGB,
-          phase: r() * 6.28,
-          big: v > 0.95,
-        };
-      }).sort((a, b) => a.v - b.v);
-    },
+      const sc = w / 300;
+      skyBuf = new Uint8ClampedArray(w * h * 4);
+      fg = new Uint8ClampedArray(w * h * 4);
+      const horizon = h * 0.66;
 
-    draw(d, w, h, t) {
-      const [h1, h2, h3] = hills;
-      const riverTop = Math.round(h * 0.67);
-      const riverX = (y: number) => {
-        const k = (y - riverTop) / (h - riverTop);
-        return w * (0.5 + 0.14 * Math.sin(k * 4.2 + 0.4) * (0.3 + k));
+      // Sky
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          put(skyBuf, w, h, x, y, ramp(SKY, y / (h * 0.62), x, y));
+
+      // Mountain ranges, back to front.
+      const noise = fractal(8, 0.7, 4);
+      const mk = (
+        seed: number,
+        base: number,
+        amp: number,
+        rough: number,
+        pw: number,
+        calmMid: boolean,
+        bump: number
+      ): Int16Array => {
+        const f = fractal(8, rough, seed);
+        const out = new Int16Array(w);
+        for (let x = 0; x < w; x++) {
+          const u = x / w;
+          const calm = calmMid ? 0.55 + 0.9 * Math.abs(u - 0.5) * 2 : 1;
+          const peak = bump * Math.exp(-(((u - 0.68) / 0.07) ** 2));
+          out[x] = Math.round(
+            (base - amp * Math.pow(sample(f, u), pw) * calm - peak) * h
+          );
+        }
+        return out;
       };
-      const riverW = (y: number) =>
-        1 + ((y - riverTop) / (h - riverTop)) * w * 0.05;
-      const span = h * 0.14;
-      const skyEnd = h * 0.7;
-      for (let x = 0; x < w; x++) {
-        const y1 = h1[x] as number;
-        const y2 = h2[x] as number;
-        const y3 = h3[x] as number;
-        for (let y = 0; y < h; y++) {
-          let c: RGB;
-          if (y >= y3) c = mix(FRONT[0], FRONT[1], (y - y3) / span, x, y);
-          else if (y >= y2) c = mix(MID[0], MID[1], (y - y2) / span, x, y);
-          else if (y >= y1) c = mix(FAR[0], FAR[1], (y - y1) / span, x, y);
-          else if (y >= (ridge[x] as number)) {
-            const rv = ridge[x] as number;
-            const xl = Math.max(0, x - 2);
-            const xr = Math.min(w - 1, x + 2);
-            // faces that rise toward the right look at the sun on the left
-            const lit = (ridge[xr] as number) < (ridge[xl] as number);
-            const depth = (y - rv) / (h * 0.3);
-            const gully =
-              Math.sin(x * 0.55 + (y - rv) * (lit ? -0.9 : 0.9)) > 0.8;
-            const tone = clamp01(
-              (lit ? 0.7 : 0.25) - depth * 0.3 - (gully ? 0.25 : 0)
+      const ranges: Range[] = [
+        {
+          lit: hex('#a3c5f2'),
+          shade: hex('#8cb4ee'),
+          ridge: mk(5, 0.55, 0.2, 0.72, 1.2, true, 0),
+          snow: false,
+          forest: false,
+        },
+        {
+          lit: hex('#7aa9ee'),
+          shade: hex('#4f82d2'),
+          ridge: mk(9, 0.6, 0.3, 0.74, 1.35, true, 0.16),
+          snow: true,
+          forest: false,
+        },
+        {
+          lit: hex('#3f93c8'),
+          shade: hex('#2a7a86'),
+          ridge: mk(12, 0.625, 0.08, 0.55, 1, false, 0),
+          snow: false,
+          forest: true,
+        },
+        {
+          lit: hex('#58b244'),
+          shade: hex('#37983a'),
+          ridge: mk(15, 0.665, 0.045, 0.5, 1, false, 0),
+          snow: false,
+          forest: true,
+        },
+      ];
+      for (const rg of ranges) {
+        for (let x = 0; x < w; x++) {
+          const rv = rg.ridge[x]!;
+          for (let y = Math.max(0, rv); y < h; y++) {
+            // sample the ridge slope further along as we go down, so spurs lean
+            const sh = Math.round((y - rv) * 0.55);
+            const xa = Math.min(w - 1, Math.max(0, x + 5 + sh));
+            const xb = Math.min(w - 1, Math.max(0, x - 5 + sh));
+            const side = Math.max(
+              -1,
+              Math.min(1, -(rg.ridge[xa]! - rg.ridge[xb]!) / 5)
             );
+            const depth = (y - rv) / (h * 0.3);
+            const rib =
+              Math.sin(x * 0.45 + (y - rv) * (side >= 0 ? -0.8 : 0.8)) > 0.75;
+            let tone =
+              0.5 + side * 0.28 - depth * 0.22 - (rib && !rg.forest ? 0.2 : 0);
+            tone += (hash2(x, y) - 0.5) * (rg.forest ? 0.4 : 0.16);
             const cap =
               h *
-              0.05 *
-              (0.4 + (snowNoise[x] as number)) *
-              clamp01((h * 0.52 - rv) / (h * 0.1));
-            if (y - rv < cap + ((x * 5 + y * 3) & 1))
-              c = lit ? SNOW : SNOW_SHADE;
-            else c = mix(NEAR_SHADE, NEAR_LIT, tone, x, y);
-          } else if (y >= (ridgeFar[x] as number)) {
-            const rv = ridgeFar[x] as number;
-            const xl = Math.max(0, x - 2);
-            const xr = Math.min(w - 1, x + 2);
-            const lit = (ridgeFar[xr] as number) < (ridgeFar[xl] as number);
-            const depth = (y - rv) / (h * 0.25);
-            const cap = h * 0.03 * (0.3 + (snowNoise[x] as number));
-            if (y - rv < cap) c = lit ? SNOW : SNOW_SHADE;
+              0.06 *
+              (0.35 + sample(noise, x / w)) *
+              clamp01((h * 0.46 - rv) / (h * 0.05));
+            if (rg.snow && y - rv < cap + ((x * 5 + y * 3) & 1))
+              put(fg, w, h, x, y, side >= 0 ? SNOW : SNOW_SHADE);
             else
-              c = mix(
-                FAR_SHADE,
-                FAR_LIT,
-                clamp01((lit ? 0.75 : 0.35) - depth * 0.3),
-                x,
-                y
-              );
-          } else c = ramp(SKY, y / skyEnd, x, y);
-          if (y >= riverTop) {
-            const dxr = Math.abs(x - riverX(y));
-            const wd = riverW(y);
-            if (dxr <= wd) {
-              const ripple = Math.sin(x * 0.8 - y * 1.4 + t * 2.4);
-              c =
-                ripple > 0.93 || (dxr < wd * 0.3 && ripple > 0.8)
-                  ? GLINT
-                  : mix(WATER[0], WATER[1], 0.25 + 0.5 * (1 - dxr / wd), x, y);
-            } else if (dxr <= wd + 1.2) c = WATER[0];
+              put(fg, w, h, x, y, mix(rg.shade, rg.lit, clamp01(tone), x, y));
           }
-          const i = (y * w + x) * 4;
-          d[i] = c[0];
-          d[i + 1] = c[1];
-          d[i + 2] = c[2];
-          d[i + 3] = 255;
         }
       }
 
-      // Sun halo
-      {
-        const hx = w * 0.11;
-        const hy = h * 0.17;
-        const hr = Math.max(4, Math.min(w, h) * 0.05) * 3.4;
-        for (
-          let y = Math.max(0, Math.floor(hy - hr));
-          y < hy + hr && y < h;
-          y++
-        )
-          for (
-            let x = Math.max(0, Math.floor(hx - hr));
-            x < hx + hr && x < w;
-            x++
-          ) {
-            const k = 1 - Math.hypot(x - hx, y - hy) / hr;
-            if (k > 0 && k * k * 0.8 > bayer(x, y))
-              put(d, w, h, x, y, hex('#fff6c4'));
-          }
+      // Valley floor: field patches in perspective, lighter and hazier far away.
+      const near = ranges[3]!.ridge;
+      for (let x = 0; x < w; x++) {
+        for (let y = near[x]!; y < h; y++) {
+          const depth = y - horizon + 6;
+          const cx = Math.floor(((x - w / 2) / depth) * 2.4);
+          const cy = Math.floor(60 / depth);
+          let tone =
+            clamp01((y - horizon) / (h - horizon)) +
+            (hash2(cx, cy) - 0.5) * 0.4;
+          const sp = hash2(x, y);
+          if (sp < 0.1) tone -= 0.18;
+          else if (sp > 0.95) tone += 0.2;
+          put(fg, w, h, x, y, ramp(GROUND, tone, x, y));
+        }
       }
-      // Sun
-      const m = Math.min(w, h);
-      const sx = w * 0.11;
-      const sy = h * 0.17;
-      const sr = Math.max(4, m * 0.05);
-      for (let y = Math.floor(sy - sr); y <= sy + sr; y++)
-        for (let x = Math.floor(sx - sr); x <= sx + sr; x++)
-          if ((x - sx) ** 2 + (y - sy) ** 2 <= sr * sr) put(d, w, h, x, y, SUN);
 
-      // Clouds drift left to right and wrap.
+      // River bending through the middle distance.
+      const riverY = (x: number) =>
+        h * 0.745 +
+        h * 0.02 * Math.sin((x / w) * 9) +
+        (x / w - 0.56) * h * 0.08;
+      const pts: number[] = [];
+      for (let x = Math.floor(w * 0.56); x < w; x++) {
+        const k = (x - w * 0.56) / (w * 0.44);
+        const half = (0.8 + k * 1.6) * Math.max(1, sc);
+        const yc = riverY(x);
+        for (let y = Math.floor(yc - half); y <= yc + half; y++) {
+          const e = Math.abs(y - yc) / half;
+          put(
+            fg,
+            w,
+            h,
+            x,
+            y,
+            e > 0.7 ? WATER[0] : mix(WATER[0], WATER[1], 1 - e, x, y)
+          );
+          if (e < 0.6) pts.push(x, y);
+        }
+      }
+      glints = Int32Array.from(pts);
+
+      // Hedgerows of shrubs across the meadow.
+      const sr = rng(31);
+      const shrub = (cx: number, cy: number, s: number) => {
+        for (let y = Math.floor(cy - s); y <= cy + s * 0.55; y++)
+          for (let x = Math.floor(cx - s * 1.15); x <= cx + s * 1.15; x++) {
+            const nx = (x - cx) / (s * 1.15);
+            const ny = (y - cy) / s;
+            if (nx * nx + ny * ny > 1) continue;
+            const tone = clamp01(
+              0.5 - nx * 0.35 - ny * 0.45 + (hash2(x, y) - 0.5) * 0.7
+            );
+            put(fg, w, h, x, y, ramp(SHRUB, tone * 2, x, y));
+          }
+      };
+      for (const row of [0.7, 0.735, 0.79, 0.86]) {
+        let x = sr() * w * 0.3;
+        while (x < w) {
+          const len = (8 + sr() * 30) * sc;
+          const s = (1.6 + (row - 0.68) * 20) * Math.max(1, sc * 0.9);
+          for (let a = 0; a < len; a += s * 1.5) {
+            const sx = x + a;
+            const sy = row * h + (sr() - 0.5) * 2;
+            if (sx > w * 0.54 && Math.abs(sy - riverY(sx)) < s + 3) continue;
+            shrub(sx, sy, s * (0.8 + sr() * 0.5));
+          }
+          x += len + (14 + sr() * 50) * sc;
+        }
+      }
+
+      // Big tree on the left: trunk, branches and a leafy canopy.
+      const trunkX = (k: number) =>
+        w * (0.03 + 0.04 * k + 0.01 * Math.sin(k * 5));
+      for (let y = h; y >= h * 0.36; y--) {
+        const k = (h - y) / (h * 0.64);
+        const half = Math.max(1.2, (3.6 - 2.4 * k) * Math.max(1, sc));
+        const cx = trunkX(k);
+        for (let x = Math.floor(cx - half); x <= cx + half; x++) {
+          const e = (x - cx) / half;
+          put(
+            fg,
+            w,
+            h,
+            x,
+            y,
+            e < -0.3 ? BARK[2] : e > 0.45 ? BARK[0] : BARK[1]
+          );
+        }
+      }
+      const branch = (
+        x0: number,
+        y0: number,
+        x1: number,
+        y1: number,
+        th: number
+      ) => {
+        const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
+        for (let i = 0; i <= n; i++) {
+          const px = Math.round(x0 + ((x1 - x0) * i) / n);
+          const py = Math.round(y0 + ((y1 - y0) * i) / n);
+          for (let j = 0; j < th; j++) put(fg, w, h, px + j, py, BARK[1]);
+        }
+      };
+      for (const [k, tx, ty, th] of [
+        [0.5, 0.15, 0.3, 3],
+        [0.62, 0.21, 0.22, 2],
+        [0.78, 0.07, 0.09, 3],
+        [0.7, 0.18, 0.12, 2],
+      ] as const) {
+        const y = h - k * h * 0.64;
+        branch(trunkX(k), y, w * tx, h * ty, Math.max(1, Math.round(th * sc)));
+      }
+      const tr = rng(77);
+      const blobs: { x: number; y: number; r: number; tone: number }[] = [];
+      for (let i = 0; i < 520; i++) {
+        const ang = tr() * 6.283;
+        const rad = Math.sqrt(tr());
+        // two overlapping lobes: the main crown and a lower arm to the right
+        const lobe = tr() < 0.72;
+        const cx = lobe ? 0.09 : 0.18;
+        const cy = lobe ? 0.2 : 0.3;
+        const rx = lobe ? 0.17 : 0.1;
+        const ry = lobe ? 0.3 : 0.14;
+        const x = (cx + Math.cos(ang) * rad * rx) * w;
+        const y = (cy + Math.sin(ang) * rad * ry) * h;
+        const tone = clamp01(
+          0.55 -
+            ((x / w - cx) / rx) * 0.25 -
+            ((y / h - cy) / ry) * 0.35 +
+            (tr() - 0.5) * 0.4
+        );
+        blobs.push({ x, y, r: (2 + tr() * 2.6) * Math.max(1, sc * 0.9), tone });
+      }
+      blobs.sort((a, b) => a.y - b.y);
+      for (const b of blobs)
+        for (let y = Math.floor(b.y - b.r); y <= b.y + b.r; y++)
+          for (let x = Math.floor(b.x - b.r); x <= b.x + b.r; x++) {
+            if ((x - b.x) ** 2 + (y - b.y) ** 2 > b.r * b.r) continue;
+            const t2 =
+              b.tone + (hash2(x, y) - 0.5) * 0.55 - ((y - b.y) / b.r) * 0.12;
+            put(fg, w, h, x, y, ramp(LEAF, t2 * 1.15, x, y));
+          }
+      shrub(w * 0.1, h * 0.82, 9 * Math.max(1, sc * 0.9));
+      shrub(w * 0.18, h * 0.86, 6 * Math.max(1, sc * 0.9));
+
+      // Rocks
+      const rock = (cx: number, cy: number, rx: number, ry: number) => {
+        for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
+          for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+            const nx = (x - cx) / rx;
+            const ny = (y - cy) / ry;
+            if (nx * nx + ny * ny > 1) continue;
+            const tone = clamp01(
+              0.55 - nx * 0.4 - ny * 0.5 + (hash2(x, y) - 0.5) * 0.3
+            );
+            put(
+              fg,
+              w,
+              h,
+              x,
+              y,
+              mix(hex('#6f7179'), hex('#cfd0d4'), tone, x, y)
+            );
+          }
+      };
+      rock(w * 0.07, h * 0.915, 9 * Math.max(1, sc), 5 * Math.max(1, sc));
+      rock(w * 0.17, h * 0.975, 6 * Math.max(1, sc), 3 * Math.max(1, sc));
+      rock(w * 0.23, h * 0.96, 4 * Math.max(1, sc), 2.4 * Math.max(1, sc));
+
+      // Foreground grass blades and white wildflower sprigs.
+      const gr = rng(55);
+      blades = Array.from({ length: Math.round(w * 1.6) }, () => {
+        const y = h * (0.9 + gr() * 0.1);
+        return {
+          x: Math.floor(gr() * w),
+          y: Math.floor(y),
+          len: Math.round((3 + gr() * 5) * Math.max(1, sc * 0.9)),
+          phase: gr() * 6.28,
+          c: BLADE[Math.floor(gr() * 3)]!,
+        };
+      });
+      sprigs = Array.from({ length: Math.round(w / 12) }, () => {
+        const left = gr() < 0.55;
+        return {
+          x: Math.floor((left ? gr() * 0.36 : gr()) * w),
+          y: Math.floor(h * (0.9 + gr() * 0.09)),
+          len: Math.round((6 + gr() * 7) * Math.max(1, sc * 0.9)),
+          phase: gr() * 6.28,
+          gold: gr() < 0.15,
+        };
+      });
+    },
+
+    draw(d, w, h, t) {
+      d.set(skyBuf);
+
+      // Cumulus drifting behind the mountains.
       for (const c of CLOUDS) {
         const S = Math.max(5, c.s * w);
         const pos = (c.u + t * c.speed) % 1.3;
         const cx = (pos - 0.15) * w;
         const cy = c.y * h;
         const blobs: [number, number, number][] = [
-          [-1.0, 0.25, 0.5],
-          [-0.35, 0, 0.78],
-          [0.4, 0.1, 0.66],
-          [1.0, 0.32, 0.5],
-          [-1.15, 0.52, 0.28],
-          [1.15, 0.52, 0.28],
+          [-1.3, 0.3, 0.5],
+          [-0.7, 0.05, 0.75],
+          [-0.05, -0.15, 0.85],
+          [0.6, 0.0, 0.72],
+          [1.2, 0.25, 0.55],
+          [1.7, 0.4, 0.38],
+          [-1.7, 0.45, 0.3],
         ];
-        const x0 = Math.max(0, Math.floor(cx - 1.8 * S));
-        const x1 = Math.min(w - 1, Math.ceil(cx + 1.8 * S));
-        const y0 = Math.max(0, Math.floor(cy - 1.0 * S));
-        const y1c = Math.min(h - 1, Math.ceil(cy + 0.9 * S));
-        for (let y = y0; y <= y1c; y++) {
+        const x0 = Math.max(0, Math.floor(cx - 2.2 * S));
+        const x1 = Math.min(w - 1, Math.ceil(cx + 2.2 * S));
+        const y0 = Math.max(0, Math.floor(cy - 1.1 * S));
+        const y1 = Math.min(h - 1, Math.ceil(cy + 0.9 * S));
+        for (let y = y0; y <= y1; y++) {
           for (let x = x0; x <= x1; x++) {
             let inside =
-              Math.abs(x - cx) <= 1.15 * S &&
-              y >= cy + 0.24 * S &&
+              Math.abs(x - cx) <= 1.7 * S &&
+              y >= cy + 0.3 * S &&
               y <= cy + 0.8 * S;
             if (!inside) {
               for (const [bx, by, br] of blobs) {
@@ -280,53 +429,62 @@ export function createSkyRenderer(): Renderer {
               }
             }
             if (inside) {
-              const tone = clamp01((y - (cy - 0.5 * S)) / (1.3 * S));
-              put(d, w, h, x, y, mix(WHITE, CLOUD_SHADE, tone * tone, x, y));
-            }
-          }
-        }
-      }
-
-      // Trees on the far and middle hills
-      for (const tr of trees) {
-        const onFar = tr.x % 2 === 0;
-        const base = (onFar ? h1 : h2)[tr.x] as number;
-        const sz = onFar ? tr.s : tr.s + 2;
-        if (Math.abs(tr.x - riverX(base)) < riverW(base) + 3) continue;
-        if (tr.round) {
-          for (let dy = -sz; dy <= 0; dy++)
-            for (let dx = -Math.floor(sz / 2); dx <= Math.floor(sz / 2); dx++)
-              if (dx * dx + (dy + sz / 2) ** 2 <= (sz / 2) ** 2 + 1)
-                put(
-                  d,
-                  w,
-                  h,
-                  tr.x + dx,
-                  base + dy,
-                  PINE[dy + sz / 2 < 0 ? 1 : 0] as RGB
-                );
-          put(d, w, h, tr.x, base + 1, hex('#7a5a3a'));
-        } else {
-          for (let row = 0; row < sz; row++) {
-            const half = Math.floor(row * 0.55 + 0.5);
-            for (let dx = -half; dx <= half; dx++)
+              const tone = clamp01((y - (cy - 0.6 * S)) / (1.5 * S));
               put(
                 d,
                 w,
                 h,
-                tr.x + dx,
-                base - sz + row,
-                PINE[dx < 0 ? 1 : 0] as RGB
+                x,
+                y,
+                mix(CLOUD_LIT, CLOUD_SHADE, tone * tone, x, y)
               );
+            }
           }
-          put(d, w, h, tr.x, base, hex('#7a5a3a'));
+        }
+      }
+      // Thin streaks of cloud, sparse so they read as wisps.
+      for (const wp of WISPS) {
+        const len = wp.len * w;
+        const sx = ((wp.u + t * wp.speed) % 1.3) * w - 0.15 * w;
+        const sy = wp.y * h;
+        for (let i = 0; i < len; i++) {
+          const k = i / len;
+          const px = Math.round(sx + i);
+          const py = Math.round(sy - i * 0.28);
+          const th = 1 + Math.sin(k * Math.PI) * 1.6;
+          for (let j = -2; j <= 2; j++) {
+            const e = Math.abs(j) / th;
+            if (
+              e < 1 &&
+              (1 - e) * Math.sin(k * Math.PI) > hash2(px, py + j) * 0.9
+            )
+              put(d, w, h, px, py + j, CLOUD_LIT);
+          }
         }
       }
 
-      // Birds crossing the sky
-      for (let i = 0; i < 5; i++) {
-        const bx = Math.round((((i * 0.23 + t * 0.012) % 1.2) - 0.1) * w);
-        const by = Math.round(h * (0.1 + 0.05 * i) + Math.sin(t * 0.8 + i) * 2);
+      // Land, mountains and tree over the sky.
+      for (let i = 0; i < fg.length; i += 4) {
+        if (fg[i + 3]) {
+          d[i] = fg[i]!;
+          d[i + 1] = fg[i + 1]!;
+          d[i + 2] = fg[i + 2]!;
+        }
+      }
+
+      for (let i = 0; i < glints.length; i += 2) {
+        const x = glints[i]!;
+        const y = glints[i + 1]!;
+        if (Math.sin(x * 0.9 + y * 1.7 + t * 2.2) > 0.93)
+          put(d, w, h, x, y, GLINT);
+      }
+
+      // Birds
+      for (let i = 0; i < 4; i++) {
+        const bx = Math.round((((i * 0.27 + t * 0.012) % 1.2) - 0.1) * w);
+        const by = Math.round(
+          h * (0.12 + 0.06 * i) + Math.sin(t * 0.8 + i) * 2
+        );
         const up = Math.floor(t * 3 + i) % 2 === 0;
         for (const dx of [-2, -1, 1, 2])
           put(
@@ -334,19 +492,55 @@ export function createSkyRenderer(): Renderer {
             w,
             h,
             bx + dx,
-            by + (up ? -Math.abs(dx) + 2 : Math.abs(dx) - 2),
+            by + (up ? 2 - Math.abs(dx) : Math.abs(dx) - 2),
             BIRD
           );
         put(d, w, h, bx, by, BIRD);
       }
 
-      // Butterflies above the flowers
-      for (let i = 0; i < 3; i++) {
+      // Grass blades lean in the breeze.
+      for (const b of blades) {
+        const sway = Math.sin(t * 1.4 + b.phase + b.x * 0.05) * 1.6;
+        for (let i = 0; i <= b.len; i++)
+          put(d, w, h, b.x + Math.round((sway * i) / b.len), b.y - i, b.c);
+      }
+
+      // White umbels and a few yellow ones.
+      for (const s of sprigs) {
+        const sway = Math.round(Math.sin(t * 1.2 + s.phase));
+        for (let i = 0; i <= s.len; i++)
+          put(
+            d,
+            w,
+            h,
+            s.x + Math.round((sway * i) / s.len),
+            s.y - i,
+            BLADE[1]!
+          );
+        const tx = s.x + sway;
+        const ty = s.y - s.len;
+        const c = s.gold ? YELLOW : WHITE;
+        for (const [ox, oy] of [
+          [0, 0],
+          [-2, 1],
+          [2, 1],
+          [-1, -1],
+          [1, -1],
+          [0, -2],
+          [-3, 2],
+          [3, 2],
+          [0, 2],
+        ] as const)
+          put(d, w, h, tx + ox, ty + oy, c);
+      }
+
+      // Butterflies
+      for (let i = 0; i < 2; i++) {
         const bx = Math.round(
-          w * (0.2 + 0.3 * i) + Math.sin(t * 0.6 + i * 2) * w * 0.05
+          w * (0.35 + 0.3 * i) + Math.sin(t * 0.6 + i * 2) * w * 0.05
         );
-        const by = Math.round(h * 0.88 + Math.sin(t * 1.1 + i * 3) * 4);
-        const c = WING[i] as RGB;
+        const by = Math.round(h * 0.86 + Math.sin(t * 1.1 + i * 3) * 4);
+        const c = WING[i]!;
         const open = Math.floor(t * 4 + i) % 2 === 0;
         put(d, w, h, bx, by, BIRD);
         put(d, w, h, bx - 1, by - 1, c);
@@ -355,41 +549,6 @@ export function createSkyRenderer(): Renderer {
           put(d, w, h, bx - 2, by - 1, c);
           put(d, w, h, bx + 2, by - 1, c);
         }
-      }
-
-      // Flowers sway: the bloom shifts a cell and the stem leans with it.
-      for (const f of flowers) {
-        const fx = Math.floor(f.u * w);
-        const fy = Math.floor(f.v * h);
-        if (Math.abs(fx - riverX(fy)) < riverW(fy) + 2) continue;
-        const len = f.big ? 8 : 5;
-        const sway = Math.round(Math.sin(t * 1.3 + f.phase));
-        for (let i = 0; i <= len; i++) {
-          const off = Math.round((sway * i) / len);
-          put(d, w, h, fx + off, fy - i, STEM);
-        }
-        put(d, w, h, fx + 1, fy - Math.floor(len / 2), STEM);
-        const bx = fx + sway;
-        const by = fy - len - 1;
-        put(d, w, h, bx, by, f.bloom);
-        put(d, w, h, bx - 1, by, f.bloom);
-        put(d, w, h, bx + 1, by, f.bloom);
-        put(d, w, h, bx, by - 1, f.bloom);
-        put(d, w, h, bx, by + 1, f.bloom);
-        if (f.big) {
-          put(d, w, h, bx - 1, by - 1, f.bloom);
-          put(d, w, h, bx + 1, by - 1, f.bloom);
-          put(d, w, h, bx - 1, by + 1, f.bloom);
-          put(d, w, h, bx + 1, by + 1, f.bloom);
-        }
-        put(
-          d,
-          w,
-          h,
-          bx,
-          by,
-          f.bloom === BLOOMS[2] ? hex('#f5bea8') : BLOOM_EYE
-        );
       }
     },
   };

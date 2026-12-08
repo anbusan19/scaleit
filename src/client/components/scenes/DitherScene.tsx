@@ -3,7 +3,7 @@ import type { Renderer } from './dither';
 import { createSkyRenderer } from './skyRenderer';
 import { createSpaceRenderer } from './spaceRenderer';
 
-const CELL = 4; // CSS pixels per dither cell
+const cellSize = () => (window.innerWidth < 900 ? 3 : 4); // CSS px per dither cell
 const FPS = 12;
 
 /**
@@ -31,8 +31,8 @@ export function DitherScene({ mode }: { mode: 'light' | 'dark' }) {
     const t0 = performance.now();
 
     const resize = () => {
-      w = Math.max(1, Math.ceil(window.innerWidth / CELL));
-      h = Math.max(1, Math.ceil(window.innerHeight / CELL));
+      w = Math.max(1, Math.ceil(window.innerWidth / cellSize()));
+      h = Math.max(1, Math.ceil(window.innerHeight / cellSize()));
       canvas.width = w;
       canvas.height = h;
       img = ctx.createImageData(w, h);

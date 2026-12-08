@@ -154,22 +154,22 @@ export function createSpaceRenderer(): Renderer {
 
       const m = Math.min(w, h);
       // A large black hole bleeding in from the left edge.
-      const Rb = Math.max(14, m * 0.17);
+      const Rb = Math.max(10, m * 0.125);
       gargantua(d, w, h, t, Rb * 0.88, Rb * 0.88, Rb);
-      darkPlanet(d, w, h, w * 0.33, h * 0.3, Math.max(2, m * 0.016));
-      andromeda(d, w, h, t, w * 0.73, h * 0.2, Math.max(14, m * 0.17));
-      ringedPlanet(d, w, h, w * 0.13, h * 0.76, Math.max(5, m * 0.055));
-      gasGiant(d, w, h, w * 0.47, h * 0.9, Math.max(6, m * 0.07));
-      rustPlanet(d, w, h, w * 0.74, h * 0.46, Math.max(3, m * 0.027));
-      rustPlanet(d, w, h, w * 0.95, h * 0.33, Math.max(2, m * 0.016));
+      darkPlanet(d, w, h, w * 0.33, h * 0.3, Math.max(2, m * 0.012));
+      andromeda(d, w, h, t, w * 0.73, h * 0.2, Math.max(10, m * 0.125));
+      ringedPlanet(d, w, h, w * 0.13, h * 0.76, Math.max(4, m * 0.04));
+      gasGiant(d, w, h, w * 0.47, h * 0.9, Math.max(5, m * 0.05));
+      rustPlanet(d, w, h, w * 0.74, h * 0.46, Math.max(2, m * 0.02));
+      rustPlanet(d, w, h, w * 0.95, h * 0.33, Math.max(2, m * 0.012));
 
-      const Re = m * 0.34;
+      const Re = m * 0.25;
       earth(d, w, h, t, w * 0.82, h + Re * 0.15, Re);
 
       // Moon, drifting slowly
       const mx = w * 0.88 + Math.sin(t * 0.1) * 3;
       const my = h * 0.16 + Math.cos(t * 0.08) * 2;
-      const mr = Math.max(3, m * 0.036);
+      const mr = Math.max(3, m * 0.027);
       for (let y = Math.floor(my - mr); y <= my + mr; y++) {
         for (let x = Math.floor(mx - mr); x <= mx + mr; x++) {
           const nx = (x - mx) / mr;
@@ -193,7 +193,7 @@ export function createSpaceRenderer(): Renderer {
       }
 
       // Shuttle crossing from lower left to upper right
-      const sc = Math.max(1, Math.round(m / 130));
+      const sc = Math.max(1, Math.round(m / 180));
       const sw = SHUTTLE[0]!.length * sc;
       const p = ((t + 12) / 46) % 1;
       const sx = Math.round(-sw + p * (w + 2 * sw));

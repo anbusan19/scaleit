@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowRight, Check, Plus, Swords, X } from 'lucide-react';
+import { ArrowRight, Check, Plus, Swords, X, Zap } from 'lucide-react';
 import type { RoomsList } from '../../shared/types';
 import { api } from '../lib/api';
 
@@ -21,6 +21,40 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       </h3>
       {children}
     </section>
+  );
+}
+
+function DuelButtons({
+  busy,
+  onStart,
+}: {
+  busy: boolean;
+  onStart: (live: boolean) => void;
+}) {
+  const small = { minHeight: 36, height: 36, padding: '0 14px', fontSize: 14 };
+  return (
+    <div className="flex gap-2">
+      <button
+        className="btn secondary"
+        style={small}
+        disabled={busy}
+        onClick={() => onStart(false)}
+        aria-label="Duel, play whenever you like"
+      >
+        <Swords size={14} aria-hidden="true" />
+        Duel
+      </button>
+      <button
+        className="btn"
+        style={small}
+        disabled={busy}
+        onClick={() => onStart(true)}
+        aria-label="Live duel, play together with a timer"
+      >
+        <Zap size={14} aria-hidden="true" />
+        Live
+      </button>
+    </div>
   );
 }
 
@@ -106,7 +140,7 @@ export function RoomsScreen({
             >
               <Swords size={18} aria-hidden="true" />
               <span className="flex-1 truncate" style={{ fontWeight: 600 }}>
-                {i.from} challenged you
+                {i.from} challenged you{i.live ? ' to a live duel' : ''}
               </span>
               <button
                 className="icon-btn"
@@ -163,25 +197,15 @@ export function RoomsScreen({
                   <span className="flex-1 truncate" style={{ fontWeight: 600 }}>
                     {f}
                   </span>
-                  <button
-                    className="btn secondary"
-                    style={{
-                      minHeight: 36,
-                      height: 36,
-                      padding: '0 14px',
-                      fontSize: 14,
-                    }}
-                    disabled={busy}
-                    onClick={() =>
+                  <DuelButtons
+                    busy={busy}
+                    onStart={(live) =>
                       void guard(async () => {
-                        const room = await api.createRoom('duel', f);
+                        const room = await api.createRoom('duel', f, live);
                         onOpenRoom(room.code);
                       })
                     }
-                  >
-                    <Swords size={14} aria-hidden="true" />
-                    Duel
-                  </button>
+                  />
                 </div>
               ))
             )}
@@ -312,25 +336,15 @@ export function RoomsScreen({
                   <span className="flex-1 truncate" style={{ fontWeight: 600 }}>
                     {f}
                   </span>
-                  <button
-                    className="btn secondary"
-                    style={{
-                      minHeight: 36,
-                      height: 36,
-                      padding: '0 14px',
-                      fontSize: 14,
-                    }}
-                    disabled={busy}
-                    onClick={() =>
+                  <DuelButtons
+                    busy={busy}
+                    onStart={(live) =>
                       void guard(async () => {
-                        const room = await api.createRoom('duel', f);
+                        const room = await api.createRoom('duel', f, live);
                         onOpenRoom(room.code);
                       })
                     }
-                  >
-                    <Swords size={14} aria-hidden="true" />
-                    Duel
-                  </button>
+                  />
                 </div>
               ))
             )}
@@ -358,8 +372,8 @@ export function RoomsScreen({
                   className="block text-sm"
                   style={{ color: 'var(--muted)' }}
                 >
-                  {r.kind === 'duel' ? 'Duel' : 'Room'} · host{' '}
-                  {r.hostIsMe ? 'you' : r.host} · {r.playerCount} player
+                  {r.live ? 'Live duel' : r.kind === 'duel' ? 'Duel' : 'Room'} ·
+                  host {r.hostIsMe ? 'you' : r.host} · {r.playerCount} player
                   {r.playerCount === 1 ? '' : 's'} ·{' '}
                   {r.done ? 'finished' : 'to play'}
                 </span>

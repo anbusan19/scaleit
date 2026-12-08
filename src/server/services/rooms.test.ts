@@ -170,7 +170,9 @@ test('duels need a friend, are private, and report win or lose', async () => {
   );
 
   const inbox = await getMyRooms(s, bob);
-  assert.deepEqual(inbox.invites, [{ code: duel.code, from: 'ann' }]);
+  assert.deepEqual(inbox.invites, [
+    { code: duel.code, from: 'ann', live: false },
+  ]);
   await assert.rejects(
     joinRoom(s, cy, duel.code),
     (e: GameError) => e.status === 403

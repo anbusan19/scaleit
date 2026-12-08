@@ -5,6 +5,7 @@ import type {
   FriendsState,
   GameState,
   GuessResponse,
+  LiveState,
   LeaderboardResponse,
   PlayState,
   RoomKind,
@@ -57,8 +58,16 @@ export const api = {
       `/api/leaderboard?board=${board}&offset=${offset}&limit=${limit}&scope=${scope}`
     ),
   rooms: () => request<RoomsList>('/api/rooms'),
-  createRoom: (kind: RoomKind, invite?: string) =>
-    request<RoomView>('/api/rooms', post({ kind, invite })),
+  createRoom: (kind: RoomKind, invite?: string, live = false) =>
+    request<RoomView>('/api/rooms', post({ kind, invite, live })),
+  liveState: (code: string) => request<LiveState>(`/api/rooms/${code}/live`),
+  liveReady: (code: string) =>
+    request<LiveState>(`/api/rooms/${code}/ready`, { method: 'POST' }),
+  liveGuess: (code: string, roundIndex: number, ratio: number) =>
+    request<LiveState>(
+      `/api/rooms/${code}/live-guess`,
+      post({ roundIndex, ratio, requestId: requestId() })
+    ),
   room: (code: string) => request<RoomView>(`/api/rooms/${code}`),
   joinRoom: (code: string) =>
     request<RoomView>(`/api/rooms/${code}/join`, { method: 'POST' }),

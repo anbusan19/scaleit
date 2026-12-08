@@ -387,7 +387,8 @@ export async function getMyRooms(
   const invites: RoomsList['invites'] = [];
   for (const [code, from] of Object.entries(inbox)) {
     const room = await store.hGetAll(rk.room(code));
-    if (room.kind === 'duel' && !room.declined) invites.push({ code, from });
+    if (room.kind === 'duel' && !room.declined)
+      invites.push({ code, from, live: room.live === '1' });
   }
   return { rooms, invites };
 }

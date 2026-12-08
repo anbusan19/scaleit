@@ -178,7 +178,7 @@ export type RoomSummary = {
 export type RoomsList = {
   rooms: RoomSummary[];
   /** Duel invitations waiting for your answer. */
-  invites: { code: string; from: string }[];
+  invites: { code: string; from: string; live: boolean }[];
 };
 
 export const ROOM_LIMITS = { players: 12, perUser: 20, inbox: 20 } as const;

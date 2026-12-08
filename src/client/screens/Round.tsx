@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { navigateTo } from '@devvit/web/client';
 import { ArrowRight, Check, Minus, X } from 'lucide-react';
 import type { PublicRound, RoundReveal } from '../../shared/types';
@@ -21,7 +21,14 @@ type Props = {
   error: string | null;
   isLast: boolean;
   onLock: (ratio: number) => void;
-  onNext: () => void;
+  /** Omit to hide the continue button (live play advances on a shared clock). */
+  onNext?: (() => void) | undefined;
+  /** Live play: the answer is in; show this instead of the controls. */
+  waiting?: ReactNode;
+  /** Shown above the scene, e.g. a countdown. */
+  top?: ReactNode;
+  /** Shown inside the reveal panel, e.g. the opponent's result. */
+  revealExtra?: ReactNode;
 };
 
 const ICON = { excellent: Check, close: Minus, off: X } as const;
@@ -34,6 +41,9 @@ export function RoundScreen({
   isLast,
   onLock,
   onNext,
+  waiting,
+  top,
+  revealExtra,
 }: Props) {
   const [slider, setSlider] = useState(SLIDER_MAX / 2);
   const ratio = reveal
@@ -42,6 +52,7 @@ export function RoundScreen({
 
   return (
     <div className="flex flex-col gap-3 flex-1 min-h-0 fade-in">
+      {top}
       <div className="text-center">
         <h2 className="text-2xl font-semibold" style={{ fontWeight: 600 }}>
           Size up the {inline(round.target)}.
@@ -67,7 +78,12 @@ export function RoundScreen({
           reveal={reveal}
           isLast={isLast}
           onNext={onNext}
+          extra={revealExtra}
         />
+      ) : waiting ? (
+        <div className="flex flex-col gap-3" role="status">
+          {waiting}
+        </div>
       ) : (
         <div className="flex flex-col gap-3">
           <RatioSlider
@@ -109,11 +125,13 @@ function RevealPanel({
   reveal,
   isLast,
   onNext,
+  extra,
 }: {
   round: PublicRound;
   reveal: RoundReveal;
   isLast: boolean;
-  onNext: () => void;
+  onNext?: (() => void) | undefined;
+  extra?: ReactNode;
 }) {
   const state = resultState(reveal.score);
   const Icon = ICON[state];
@@ -128,7 +146,9 @@ function RevealPanel({
           {RESULT_LABEL[state]}
         </span>
         <span className="mono" style={{ fontWeight: 500, fontSize: 14 }}>
-          {reveal.score}/100 · {fmtPercentError(reveal.percentError)}
+          {reveal.missed
+            ? 'Time’s up · 0/100'
+            : `${reveal.score}/100 · ${fmtPercentError(reveal.percentError)}`}
         </span>
       </div>
       <p className="text-sm">
@@ -149,13 +169,18 @@ function RevealPanel({
           Source
         </a>
       </p>
-      <p className="text-xs" style={{ color: 'var(--muted)' }}>
-        Dashed outline: your guess. Filled: actual size.
-      </p>
-      <button className="btn w-full" onClick={onNext}>
-        {isLast ? 'See results' : 'Next round'}
-        <ArrowRight size={16} aria-hidden="true" />
-      </button>
+      {reveal.missed ? null : (
+        <p className="text-xs" style={{ color: 'var(--muted)' }}>
+          Dashed outline: your guess. Filled: actual size.
+        </p>
+      )}
+      {extra}
+      {onNext ? (
+        <button className="btn w-full" onClick={onNext}>
+          {isLast ? 'See results' : 'Next round'}
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 }

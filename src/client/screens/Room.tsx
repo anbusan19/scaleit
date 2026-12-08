@@ -4,6 +4,7 @@ import { Copy, RefreshCw } from 'lucide-react';
 import type { PlayState, RoomView } from '../../shared/types';
 import { api } from '../lib/api';
 import { Play } from './Play';
+import { LiveDuel } from './LiveDuel';
 
 export function RoomScreen({ code }: { code: string }) {
   const [view, setView] = useState<RoomView | null>(null);
@@ -56,6 +57,8 @@ export function RoomScreen({ code }: { code: string }) {
     );
   }
   if (!view) return <p className="p-6 text-center">Loading room…</p>;
+
+  if (view.live && view.joined) return <LiveDuel code={code} />;
 
   if (playing && view.you) {
     const you: PlayState = view.you;

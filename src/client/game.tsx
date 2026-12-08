@@ -1,6 +1,6 @@
 import './index.css';
 
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HelpCircle } from 'lucide-react';
 import type { GameState, ResultsResponse, RoundReveal } from '../shared/types';
@@ -8,8 +8,12 @@ import { api } from './lib/api';
 import { Progress } from './components/Progress';
 import { RoundScreen } from './screens/Round';
 import { ResultsScreen } from './screens/Results';
+import { DitherBackground } from './components/DitherBackground';
+import { ThemePicker } from './components/ThemePicker';
+import { useTheme } from './lib/theme';
 
 export const App = () => {
+  const { theme, daily, setTheme } = useTheme();
   const [game, setGame] = useState<GameState | null>(null);
   const [results, setResults] = useState<ResultsResponse | null>(null);
   const [pending, setPending] = useState<RoundReveal | null>(null);
@@ -39,8 +43,15 @@ export const App = () => {
     };
   }, [attempt]);
 
+  const shell = (children: ReactNode) => (
+    <>
+      <DitherBackground theme={theme} />
+      <div className="above">{children}</div>
+    </>
+  );
+
   if (loadError) {
-    return (
+    return shell(
       <div className="p-6 flex flex-col gap-3 items-center" role="alert">
         <p>{loadError}</p>
         <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
@@ -50,10 +61,12 @@ export const App = () => {
     );
   }
   if (!game)
-    return <p className="p-6 text-center">Loading today&apos;s challenge…</p>;
+    return shell(
+      <p className="p-6 text-center">Loading today&apos;s challenge…</p>
+    );
 
   if (results && !pending) {
-    return (
+    return shell(
       <main className="p-3 max-w-md mx-auto flex flex-col gap-4">
         <h1
           className="font-bold border-b pb-2"
@@ -73,7 +86,8 @@ export const App = () => {
   const played = game.reveals.length;
   const roundIndex = pending ? pending.roundIndex : played;
   const round = game.rounds[roundIndex];
-  if (!round) return <p className="p-6 text-center">Something went wrong.</p>;
+  if (!round)
+    return shell(<p className="p-6 text-center">Something went wrong.</p>);
 
   const lock = async (ratio: number) => {
     setSubmitting(true);
@@ -108,7 +122,7 @@ export const App = () => {
     }
   };
 
-  return (
+  return shell(
     <main className="p-3 max-w-md mx-auto flex flex-col gap-4 h-screen">
       <header className="flex flex-col gap-3">
         <div
@@ -133,11 +147,14 @@ export const App = () => {
           </div>
         </div>
         {help ? (
-          <p className="text-sm surface p-3 fade-in">
-            Resize the peach object until its size looks right next to the blue
-            one. Five rounds a day, 100 points each. The closer your guess, the
-            higher the score.
-          </p>
+          <div className="surface p-3 fade-in flex flex-col gap-3">
+            <p className="text-sm">
+              Resize the warm-colored shape until its size looks right next to
+              the cool one. Five rounds a day, 100 points each. The closer your
+              guess, the higher the score.
+            </p>
+            <ThemePicker theme={theme} daily={daily} onPick={setTheme} />
+          </div>
         ) : null}
         <div
           className="mono flex justify-between text-xs"

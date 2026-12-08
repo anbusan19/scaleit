@@ -1,1 +1,102 @@
 @import 'tailwindcss';
+
+:root {
+  --bg: #f6f1e8;
+  --card: #fffaf0;
+  --fg: #1f1b16;
+  --muted: #655c52;
+  --line: #d8cfc0;
+  --ref: #2f5d7c;
+  --target: #c8481a;
+  --accent: #c8481a;
+  --accent-fg: #ffffff;
+  --good: #2e7d4f;
+  --warn: #9a6b00;
+  --bad: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1815;
+    --card: #26221e;
+    --fg: #f1e9dc;
+    --muted: #b5aa9b;
+    --line: #3b352e;
+    --ref: #7fb2d6;
+    --target: #f08a5d;
+    --accent: #f08a5d;
+    --accent-fg: #1b1815;
+    --good: #6cc48f;
+    --warn: #e3b341;
+    --bad: #f2887f;
+  }
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+  cursor: pointer;
+}
+.btn.secondary {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--line);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn:focus-visible,
+input[type='range']:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--accent);
+}
+
+.fade-in {
+  animation: fade 0.25s ease-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}

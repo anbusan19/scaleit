@@ -194,21 +194,6 @@ export function AboutScreen() {
           className="text-sm flex flex-col gap-2"
           style={{ color: 'var(--muted)' }}
         >
-          <li>
-            Inspired by{' '}
-            <a
-              href={ABOUT.inspiration.url}
-              className="underline"
-              style={{ color: 'var(--foreground)' }}
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo(ABOUT.inspiration.url);
-              }}
-            >
-              {ABOUT.inspiration.label}
-            </a>
-            . ScaleIt is an independent implementation.
-          </li>
           <li>Silhouettes are original artwork.</li>
           <li>
             Typography: Google Sans and Geist Mono (SIL Open Font License).

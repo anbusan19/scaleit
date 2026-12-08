@@ -13,8 +13,4 @@ export const ABOUT = {
     },
   ],
   event: 'Reddit Game of the Day Hackathon 2026',
-  inspiration: {
-    label: 'Size It Up',
-    url: 'https://magnitudle.com/size-it-up',
-  },
 } as const;

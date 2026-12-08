@@ -44,21 +44,21 @@ export async function getRank(
   return all.filter((e) => e.score > myScore).length + 1;
 }
 
-export async function getLeaderboard(
+export async function getBoard(
   store: Store,
-  date: string,
+  boardKey: string,
+  namesKey: string,
   myUserId: string,
   offset: number,
   limit: number
 ): Promise<LeaderboardResponse> {
   const safeOffset = Math.max(0, Math.floor(offset) || 0);
   const safeLimit = Math.min(MAX_PAGE, Math.max(1, Math.floor(limit) || 10));
-  const key = keys.leaderboard(date);
   const [total, all] = await Promise.all([
-    store.zCard(key),
-    store.zRangeDesc(key, 0, SCAN_CAP - 1),
+    store.zCard(boardKey),
+    store.zRangeDesc(boardKey, 0, SCAN_CAP - 1),
   ]);
-  const names = await store.hGetAll(keys.names(date));
+  const names = await store.hGetAll(namesKey);
   const page = all.slice(safeOffset, safeOffset + safeLimit);
   const entries = page.map((e) => ({
     rank: all.filter((x) => x.score > e.score).length + 1,
@@ -67,4 +67,37 @@ export async function getLeaderboard(
     isMe: e.member === myUserId,
   }));
   return { entries, total, offset: safeOffset };
+}
+
+export function getLeaderboard(
+  store: Store,
+  date: string,
+  myUserId: string,
+  offset: number,
+  limit: number
+): Promise<LeaderboardResponse> {
+  return getBoard(
+    store,
+    keys.leaderboard(date),
+    keys.names(date),
+    myUserId,
+    offset,
+    limit
+  );
+}
+
+export function getEndlessLeaderboard(
+  store: Store,
+  myUserId: string,
+  offset: number,
+  limit: number
+): Promise<LeaderboardResponse> {
+  return getBoard(
+    store,
+    keys.leaderboard('endless'),
+    keys.names('endless'),
+    myUserId,
+    offset,
+    limit
+  );
 }

@@ -50,14 +50,14 @@ export async function getBoard(
   namesKey: string,
   myUserId: string,
   offset: number,
-  limit: number
+  limit: number,
+  only?: ReadonlySet<string>
 ): Promise<LeaderboardResponse> {
   const safeOffset = Math.max(0, Math.floor(offset) || 0);
   const safeLimit = Math.min(MAX_PAGE, Math.max(1, Math.floor(limit) || 10));
-  const [total, all] = await Promise.all([
-    store.zCard(boardKey),
-    store.zRangeDesc(boardKey, 0, SCAN_CAP - 1),
-  ]);
+  const everyone = await store.zRangeDesc(boardKey, 0, SCAN_CAP - 1);
+  const all = only ? everyone.filter((e) => only.has(e.member)) : everyone;
+  const total = only ? all.length : await store.zCard(boardKey);
   const names = await store.hGetAll(namesKey);
   const page = all.slice(safeOffset, safeOffset + safeLimit);
   const entries = page.map((e) => ({
@@ -81,7 +81,8 @@ export function getLeaderboard(
   date: string,
   myUserId: string,
   offset: number,
-  limit: number
+  limit: number,
+  only?: ReadonlySet<string>
 ): Promise<LeaderboardResponse> {
   return getBoard(
     store,
@@ -89,7 +90,8 @@ export function getLeaderboard(
     keys.names(date),
     myUserId,
     offset,
-    limit
+    limit,
+    only
   );
 }
 
@@ -97,7 +99,8 @@ export function getEndlessLeaderboard(
   store: Store,
   myUserId: string,
   offset: number,
-  limit: number
+  limit: number,
+  only?: ReadonlySet<string>
 ): Promise<LeaderboardResponse> {
   return getBoard(
     store,
@@ -105,6 +108,7 @@ export function getEndlessLeaderboard(
     keys.names('endless'),
     myUserId,
     offset,
-    limit
+    limit,
+    only
   );
 }

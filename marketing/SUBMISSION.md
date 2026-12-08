@@ -17,11 +17,9 @@ Each day everyone gets the same five rounds. You see a fixed reference object an
 - **Leaderboards:** daily and endless rankings, an Everyone and Friends view, streaks and community stats
 - **Four daily-rotating themes**, a light/dark switch, and flat dithered pixel-art home scenes
 
-<p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/04-round.png" alt="Resizing the second object until it looks the right size" width="720"></p>
-
 Players can't see the target's size while guessing. The game is visual, with no calculators needed.
 
-<p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/05-reveal.png" alt="The reveal: your guess as a dashed outline over the real size" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/04-round-crop.png" alt="Resizing the second object until it looks the right size" width="48%">&nbsp;<img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/05-reveal-crop.png" alt="The reveal: your guess as a dashed outline over the real size" width="48%"></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/01-home-night.png" alt="Night home screen with a black hole, Andromeda and planets" width="720"></p>
 
@@ -51,9 +49,7 @@ ScaleIt is a **Devvit Web** app with a React and TypeScript client and a Hono se
 - **Accessible by design:** keyboard and touch controls, visible focus, reduced-motion support, and results that never rely on color alone.
 - **Tested:** 77 unit tests cover scoring, validation, layout, daily selection, sessions, run modes, leaderboards, friends, rooms, live duels, rate limiting and the daily-post claim.
 
-<p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/08-duels.png" alt="Duels: challenge a friend to the same five rounds" width="720"></p>
-
-<p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/09-friends.png" alt="Friends tab with requests and a friends-only leaderboard" width="720"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/08-duels-crop.png" alt="Duels: challenge a friend to the same five rounds" width="48%">&nbsp;<img src="https://raw.githubusercontent.com/anbusan19/scaleit/main/marketing/images/09-friends-crop.png" alt="Friends tab with requests and a friends-only leaderboard" width="48%"></p>
 
 ## Challenges we ran into
 

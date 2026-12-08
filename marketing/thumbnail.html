@@ -8,20 +8,14 @@
 html, body { margin: 0; width: 1500px; height: 1000px; background: #f8f7f2; overflow: hidden; }
 canvas { position: absolute; inset: 0; width: 1500px; height: 1000px; image-rendering: pixelated; }
 .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; font-family: 'Google Sans', sans-serif; color: #292d32; }
-.word { font-weight: 700; font-size: 220px; letter-spacing: -0.035em; line-height: 1; }
+.word { font-weight: 700; font-size: 300px; letter-spacing: -0.035em; line-height: 1; }
 .tag { font-weight: 400; font-size: 44px; color: #686b70; letter-spacing: -0.01em; }
 </style>
 </head>
 <body>
 <canvas id="c" width="375" height="250"></canvas>
 <div class="center">
-  <svg width="260" height="260" viewBox="0 0 40 40">
-    <line x1="2" x2="38" y1="35" y2="35" stroke="#686b70" stroke-width="2" stroke-linecap="round" />
-    <rect x="6" y="19" width="11" height="16" rx="3" fill="#b8c9ef" stroke="#7f96cc" stroke-width="1.5" />
-    <rect x="21" y="5" width="13" height="30" rx="3" fill="#f5bea8" stroke="#c98b6f" stroke-width="1.5" />
-  </svg>
   <div class="word">scaleit.</div>
-  <div class="tag">How big is your world?</div>
 </div>
 <script>
 const pal = ['#b8c9ef', '#f5bea8', '#c0dcc2', '#f4e4a6', '#d5c5ec', '#efc5d2'];

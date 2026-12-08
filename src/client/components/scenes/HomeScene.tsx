@@ -1,7 +1,6 @@
-import { SkyScene } from './SkyScene';
-import { SpaceScene } from './SpaceScene';
+import { DitherScene } from './DitherScene';
 
-/** Day is a meadow under a blue sky; night is deep space. */
+/** Day is a dithered meadow under a blue sky; night is dithered deep space. */
 export function HomeScene({ mode }: { mode: 'light' | 'dark' }) {
-  return mode === 'dark' ? <SpaceScene /> : <SkyScene />;
+  return <DitherScene mode={mode} />;
 }

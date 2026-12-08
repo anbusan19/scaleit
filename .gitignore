@@ -2,3 +2,6 @@ node_modules
 .DS_Store
 dist
 .env
+# demo video and audio
+*.mp4
+*.mp3
